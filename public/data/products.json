@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "name": "Everyday Stoneware Mug",
+    "category": "Kitchen",
+    "price": 24.00,
+    "short_description": "Hand-finished stoneware for your daily coffee ritual.",
+    "description": "A quietly beautiful mug made for slow mornings and everyday use. Its gently rounded shape and tactile glaze make each piece feel unique, while the generous handle keeps it comfortable in hand.",
+    "stock_quantity": 18,
+    "image_url": "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=1200&q=85"
+  },
+  {
+    "id": 2,
+    "name": "Arc Table Lamp",
+    "category": "Home",
+    "price": 89.00,
+    "short_description": "A warm, sculptural glow for desks and bedside tables.",
+    "description": "Bring a softer light to your favorite corner. The Arc Table Lamp pairs a considered silhouette with a warm, diffused glow that works just as well beside a book as it does on a work desk.",
+    "stock_quantity": 9,
+    "image_url": "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1200&q=85"
+  },
+  {
+    "id": 3,
+    "name": "Field Canvas Tote",
+    "category": "Accessories",
+    "price": 38.00,
+    "short_description": "A sturdy everyday carryall in heavyweight cotton canvas.",
+    "description": "A dependable tote with room for the market, a book, and everything in between. Made from heavyweight cotton canvas with reinforced handles and a clean, easy-to-carry shape.",
+    "stock_quantity": 25,
+    "image_url": "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=1200&q=85"
+  },
+  {
+    "id": 4,
+    "name": "Studio Over-Ear Headphones",
+    "category": "Technology",
+    "price": 129.00,
+    "short_description": "Comfort-first headphones for focused listening.",
+    "description": "Settle into your playlist with comfortable padded earcups, a balanced sound profile, and a simple, understated finish. Designed for long listening sessions at home or on the move.",
+    "stock_quantity": 7,
+    "image_url": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=85"
+  },
+  {
+    "id": 5,
+    "name": "Loom Linen Throw",
+    "category": "Home",
+    "price": 76.00,
+    "short_description": "Soft, breathable linen-cotton blend with a relaxed drape.",
+    "description": "Layer the sofa or add a little warmth to the foot of the bed with this easy linen-cotton throw. A relaxed weave and naturally soft texture make it a piece you will reach for all year.",
+    "stock_quantity": 12,
+    "image_url": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85"
+  },
+  {
+    "id": 6,
+    "name": "Walnut Serving Board",
+    "category": "Kitchen",
+    "price": 54.00,
+    "short_description": "A solid walnut board for serving, slicing, and sharing.",
+    "description": "Made to move from kitchen prep to the center of the table. The rich walnut grain gives every board its own character, and the smooth, food-safe finish is easy to care for.",
+    "stock_quantity": 14,
+    "image_url": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=85"
+  },
+  {
+    "id": 7,
+    "name": "Metro Water Bottle",
+    "category": "Accessories",
+    "price": 32.00,
+    "short_description": "A double-wall stainless bottle for everyday hydration.",
+    "description": "A durable, easy-to-carry bottle with double-wall insulation and a leak-resistant lid. The slim profile fits most cup holders and bags without adding bulk.",
+    "stock_quantity": 31,
+    "image_url": "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=1200&q=85"
+  },
+  {
+    "id": 8,
+    "name": "Form Desk Organizer",
+    "category": "Home",
+    "price": 46.00,
+    "short_description": "A tidy home for the small things on your desk.",
+    "description": "Give pens, notes, and everyday essentials a considered place to land. This compact organizer keeps a workspace feeling calm without taking up too much room.",
+    "stock_quantity": 16,
+    "image_url": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=85"
+  }
+]

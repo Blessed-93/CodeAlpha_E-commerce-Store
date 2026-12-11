@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Shop considered homewares, accessories, and everyday essentials from Form & Field.">
+    <meta name="theme-color" content="#f6f5f0">
+    <title>Shop — Form &amp; Field</title>
+    <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/vendor/bootstrap-icons/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/shop.js"></script>
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <main>
+      <section class="page-intro">
+        <div class="container">
+          <p class="eyebrow">The collection</p>
+          <h1>Useful things, chosen well.</h1>
+          <p>Everyday pieces for home, work, and wherever the day takes you.</p>
+        </div>
+      </section>
+      <section class="section-space pt-4" aria-labelledby="shop-heading">
+        <div class="container">
+          <h2 id="shop-heading" class="visually-hidden">Shop all products</h2>
+          <div class="shop-toolbar">
+            <div class="row g-3 align-items-end">
+              <div class="col-12 col-md-5">
+                <label class="form-label" for="product-search">Search products</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                  <input id="product-search" class="form-control" type="search" placeholder="Try “mug” or “home”" autocomplete="off">
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label" for="category-filter">Category</label>
+                <select id="category-filter" class="form-select">
+                  <option value="">All categories</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="form-label" for="price-sort">Sort by</label>
+                <select id="price-sort" class="form-select">
+                  <option value="featured">Featured</option>
+                  <option value="price-asc">Price: low to high</option>
+                  <option value="price-desc">Price: high to low</option>
+                  <option value="name">Name: A to Z</option>
+                </select>
+              </div>
+            </div>
+            <p id="results-count" class="results-count mb-0 mt-3" aria-live="polite"></p>
+          </div>
+          <div id="product-grid" class="row g-4 mt-1"></div>
+          <div id="shop-empty" class="empty-state d-none">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <h2>No products found</h2>
+            <p>Try a different search or category.</p>
+            <button id="clear-filters" class="btn btn-outline-brand" type="button">Clear filters</button>
+          </div>
+          <p id="shop-error" class="alert alert-warning d-none" role="alert"></p>
+        </div>
+      </section>
+    </main>
+    <div id="site-footer"></div>
+    <div id="store-toast" class="store-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+    <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

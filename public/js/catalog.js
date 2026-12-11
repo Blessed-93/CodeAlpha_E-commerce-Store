@@ -1,0 +1,95 @@
+import { addToCart } from './cart.js';
+import { showToast } from './site.js';
+
+let productsPromise;
+
+export function loadProducts() {
+  if (!productsPromise) {
+    productsPromise = fetch('/data/products.json')
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Catalog request failed with status ${response.status}.`);
+        }
+        return response.json();
+      })
+      .then((products) => {
+        if (!Array.isArray(products)) {
+          throw new TypeError('The product catalog must be an array.');
+        }
+        return products;
+      })
+      .catch((error) => {
+        productsPromise = undefined;
+        throw error;
+      });
+  }
+  return productsPromise;
+}
+
+export function formatPrice(price) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD'
+  }).format(price);
+}
+
+export function renderProductCard(product) {
+  const column = document.createElement('div');
+  column.className = 'col-6 col-lg-3';
+
+  const article = document.createElement('article');
+  article.className = 'product-card card';
+
+  const imageLink = document.createElement('a');
+  imageLink.className = 'product-image-link';
+  imageLink.href = `/product.html?id=${encodeURIComponent(product.id)}`;
+  imageLink.setAttribute('aria-label', `View ${product.name}`);
+
+  const image = document.createElement('img');
+  image.className = 'product-image';
+  image.src = product.image_url;
+  image.alt = product.name;
+  image.loading = 'lazy';
+  imageLink.append(image);
+
+  const body = document.createElement('div');
+  body.className = 'card-body';
+
+  const category = document.createElement('span');
+  category.className = 'product-category';
+  category.textContent = product.category;
+
+  const title = document.createElement('h3');
+  title.className = 'product-title';
+  const titleLink = document.createElement('a');
+  titleLink.href = imageLink.href;
+  titleLink.textContent = product.name;
+  title.append(titleLink);
+
+  const description = document.createElement('p');
+  description.className = 'product-description';
+  description.textContent = product.short_description;
+
+  const bottom = document.createElement('div');
+  bottom.className = 'product-card-bottom';
+
+  const price = document.createElement('span');
+  price.className = 'product-price';
+  price.textContent = formatPrice(product.price);
+
+  const addButton = document.createElement('button');
+  addButton.className = 'btn btn-sm btn-outline-brand';
+  addButton.type = 'button';
+  addButton.textContent = product.stock_quantity > 0 ? 'Add to cart' : 'Sold out';
+  addButton.disabled = product.stock_quantity < 1;
+  addButton.addEventListener('click', () => {
+    const result = addToCart(product);
+    showToast(result.message);
+  });
+
+  bottom.append(price, addButton);
+  body.append(category, title, description, bottom);
+  article.append(imageLink, body);
+  column.append(article);
+  return column;
+}

@@ -10,10 +10,13 @@ Node.js, Express, and PostgreSQL.
    `SESSION_SECRET`.
 3. Install dependencies with `npm install`.
 4. Start the development server with `npm run dev`.
-5. Open `http://localhost:3000/api/health` to verify the server is running.
+5. Open `http://localhost:3000` for the storefront or
+   `http://localhost:3000/api/health` to verify the server is running.
 
-Database migrations, storefront pages, and application features will be added
-incrementally in later implementation stages.
+The storefront currently uses the sample catalog in `public/data/products.json`.
+Its cart is saved in the browser's local storage. Checkout is intentionally
+disabled until the order API is implemented. Product data will be connected to
+PostgreSQL in a later stage.
 
 ## Planned project structure
 
@@ -42,7 +45,7 @@ package.json
 ## Implementation stages
 
 1. Project scaffold and dependencies
-2. Responsive storefront pages and persistent cart
+2. Responsive storefront pages and persistent cart (complete)
 3. PostgreSQL schema, migrations, and sample products
 4. Product APIs and transactional order processing
 5. Authentication, user accounts, and order history

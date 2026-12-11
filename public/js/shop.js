@@ -1,0 +1,70 @@
+import { loadProducts, renderProductCard } from './catalog.js';
+
+const searchInput = document.querySelector('#product-search');
+const categoryFilter = document.querySelector('#category-filter');
+const sortSelect = document.querySelector('#price-sort');
+const productGrid = document.querySelector('#product-grid');
+const resultsCount = document.querySelector('#results-count');
+const emptyState = document.querySelector('#shop-empty');
+const errorMessage = document.querySelector('#shop-error');
+const clearFilters = document.querySelector('#clear-filters');
+
+let products = [];
+
+function renderProducts() {
+  const query = searchInput.value.trim().toLocaleLowerCase();
+  const category = categoryFilter.value;
+  const filtered = products.filter((product) => {
+    const matchesCategory = !category || product.category === category;
+    const searchable = `${product.name} ${product.category} ${product.short_description}`.toLocaleLowerCase();
+    return matchesCategory && searchable.includes(query);
+  });
+
+  if (sortSelect.value === 'price-asc') {
+    filtered.sort((a, b) => a.price - b.price);
+  } else if (sortSelect.value === 'price-desc') {
+    filtered.sort((a, b) => b.price - a.price);
+  } else if (sortSelect.value === 'name') {
+    filtered.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  productGrid.replaceChildren(...filtered.map((product) => {
+    return renderProductCard(product);
+  }));
+  resultsCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'product' : 'products'}`;
+  emptyState.classList.toggle('d-none', filtered.length > 0);
+  productGrid.classList.toggle('d-none', filtered.length === 0);
+}
+
+loadProducts()
+  .then((catalog) => {
+    products = catalog;
+    const categories = [...new Set(products.map((product) => product.category))].sort();
+    categories.forEach((category) => {
+      const option = document.createElement('option');
+      option.value = category;
+      option.textContent = category;
+      categoryFilter.append(option);
+    });
+
+    const requestedCategory = new URLSearchParams(window.location.search).get('category');
+    if (categories.includes(requestedCategory)) {
+      categoryFilter.value = requestedCategory;
+    }
+    renderProducts();
+  })
+  .catch((error) => {
+    console.error('Unable to load the shop catalog.', error);
+    errorMessage.textContent = 'The collection could not be loaded. Please try again later.';
+    errorMessage.classList.remove('d-none');
+  });
+
+searchInput.addEventListener('input', renderProducts);
+categoryFilter.addEventListener('change', renderProducts);
+sortSelect.addEventListener('change', renderProducts);
+clearFilters.addEventListener('click', () => {
+  searchInput.value = '';
+  categoryFilter.value = '';
+  sortSelect.value = 'featured';
+  renderProducts();
+});
