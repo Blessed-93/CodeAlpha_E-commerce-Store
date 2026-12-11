@@ -8,7 +8,8 @@ Node.js, Express, and PostgreSQL.
 1. Install Node.js 20 or newer and PostgreSQL.
 2. Create an empty PostgreSQL database named `ecommerce_store`.
 3. Copy `.env.example` to `.env` and set `DATABASE_URL` and a unique
-   `SESSION_SECRET`.
+   `SESSION_SECRET`. Generate a secret with
+   `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64'))"`.
 4. Install dependencies with `npm install`.
 5. Apply the schema with `npm run db:migrate`.
 6. Load the sample products with `npm run db:seed`.
@@ -30,29 +31,45 @@ product API in a later stage.
 - `GET /api/categories` returns available categories.
 - `POST /api/orders` creates an order in a stock-safe database transaction.
 - `GET /api/orders/:reference` returns an order only to its owner.
+- `POST /api/auth/register`, `/api/auth/login`, and `/api/auth/logout` manage
+  customer sessions.
+- `GET /api/auth/me` returns the current customer.
+- `GET /api/account` and `PATCH /api/account` read and update profile details.
+- `PATCH /api/account/password` changes the password.
+- `GET /api/account/orders` returns the signed-in customer's order history.
 
-Order endpoints require an authenticated session. Session setup and the
-registration/login flows are implemented in the authentication stage.
+Order and account endpoints require an authenticated session. Mutating
+authentication, account, and order requests require a CSRF token obtained from
+`GET /api/auth/csrf-token`. Password-reset routes and email delivery are the
+next authentication stage.
+
+Registration requires a 12-character password with at least three character
+types. Passwords are bcrypt-hashed. Sessions are stored in PostgreSQL and use
+HTTP-only, SameSite cookies; production cookies are secure-only. Remembered
+sessions last up to 30 days, while standard sessions last up to 2 hours.
 
 ## Planned project structure
 
 ```text
 public/
-  pages/                  # Store, authentication, account, and order pages
+  *.html                  # Store, authentication, account, and order pages
   css/
+  data/
   js/
 src/
   app.js
   server.js
-  config/                 # PostgreSQL and session configuration
+  config/
   controllers/
+  errors/
   middleware/
   routes/
   services/
+  utils/
   validators/
 database/
   migrations/
-scripts/                  # Migration and sample-data commands
+scripts/
 tests/
 .env.example
 package.json

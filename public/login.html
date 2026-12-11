@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Sign in to your Form & Field account.">
+    <meta name="theme-color" content="#f6f5f0">
+    <title>Sign in — Form &amp; Field</title>
+    <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/vendor/bootstrap-icons/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/site.js"></script>
+    <script type="module" src="/js/login.js"></script>
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <main class="auth-section">
+      <div class="container">
+        <section class="auth-card" aria-labelledby="login-heading">
+          <p class="eyebrow">Welcome back</p>
+          <h1 id="login-heading">Sign in to your account.</h1>
+          <p class="auth-intro">Pick up where you left off.</p>
+          <div id="login-message" class="alert d-none" role="status" aria-live="polite"></div>
+          <form id="login-form" class="auth-form">
+            <div>
+              <label class="form-label" for="login-email">Email address</label>
+              <input class="form-control" id="login-email" name="email" type="email" autocomplete="email" required maxlength="254">
+            </div>
+            <div>
+              <label class="form-label" for="login-password">Password</label>
+              <input class="form-control" id="login-password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" id="remember-me" name="rememberMe" type="checkbox">
+              <label class="form-check-label" for="remember-me">Remember me on this device</label>
+            </div>
+            <button class="btn btn-brand btn-lg w-100" type="submit">Sign in</button>
+          </form>
+          <p class="auth-switch">New to Form &amp; Field? <a href="/register.html">Create an account</a></p>
+        </section>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+    <div id="store-toast" class="store-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+    <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

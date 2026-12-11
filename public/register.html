@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Create a Form & Field customer account.">
+    <meta name="theme-color" content="#f6f5f0">
+    <title>Create an account — Form &amp; Field</title>
+    <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/vendor/bootstrap-icons/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/site.js"></script>
+    <script type="module" src="/js/register.js"></script>
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <main class="auth-section">
+      <div class="container">
+        <section class="auth-card" aria-labelledby="register-heading">
+          <p class="eyebrow">A place for your orders</p>
+          <h1 id="register-heading">Create your account.</h1>
+          <p class="auth-intro">Save your details and keep track of your orders.</p>
+          <div id="register-message" class="alert alert-danger d-none" role="alert" aria-live="polite"></div>
+          <form id="register-form" class="auth-form">
+            <div>
+              <label class="form-label" for="register-name">Full name</label>
+              <input class="form-control" id="register-name" name="fullName" type="text" autocomplete="name" required maxlength="120">
+            </div>
+            <div>
+              <label class="form-label" for="register-email">Email address</label>
+              <input class="form-control" id="register-email" name="email" type="email" autocomplete="email" required maxlength="254">
+            </div>
+            <div>
+              <label class="form-label" for="register-phone">Phone number</label>
+              <input class="form-control" id="register-phone" name="phone" type="tel" autocomplete="tel" required minlength="7" maxlength="32">
+            </div>
+            <div>
+              <label class="form-label" for="register-password">Password</label>
+              <input class="form-control" id="register-password" name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="72" aria-describedby="password-help">
+              <div id="password-help" class="form-text">Use at least 12 characters with at least 3 character types (lowercase, uppercase, number, or symbol).</div>
+            </div>
+            <div>
+              <label class="form-label" for="register-confirm-password">Confirm password</label>
+              <input class="form-control" id="register-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="72">
+            </div>
+            <button class="btn btn-brand btn-lg w-100" type="submit">Create account</button>
+          </form>
+          <p class="auth-switch">Already have an account? <a href="/login.html">Sign in</a></p>
+        </section>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+    <div id="store-toast" class="store-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+    <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

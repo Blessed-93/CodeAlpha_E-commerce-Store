@@ -10,13 +10,24 @@ function errorHandler(error, req, res, next) {
     return;
   }
 
-  const statusCode = error instanceof HttpError ? error.statusCode : 500;
+  const isClientError = Number.isInteger(error.status) && error.status >= 400 && error.status < 500;
+  const statusCode = error instanceof HttpError
+    ? error.statusCode
+    : isClientError
+      ? error.status
+      : 500;
   if (statusCode >= 500) {
     console.error('Request failed:', error);
   }
 
   const response = {
-    error: statusCode >= 500 ? 'An unexpected server error occurred.' : error.message
+    error: statusCode >= 500
+      ? 'An unexpected server error occurred.'
+      : statusCode === 403
+        ? 'Invalid CSRF token.'
+        : error instanceof HttpError
+          ? error.message
+          : 'Invalid request.'
   };
   if (error.details) {
     response.details = error.details;

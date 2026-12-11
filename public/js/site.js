@@ -1,6 +1,80 @@
 import { getCartCount } from './cart.js';
+import { apiRequest } from './api.js';
 
 let toastTimeout;
+
+function addNavLink(list, label, href, page) {
+  const item = document.createElement('li');
+  item.className = 'nav-item';
+  const link = document.createElement('a');
+  link.className = 'nav-link';
+  link.href = href;
+  link.textContent = label;
+  if (page) {
+    link.dataset.nav = page;
+  }
+  item.append(link);
+  list.append(item);
+}
+
+function markActivePage(header) {
+  const currentPath = window.location.pathname;
+  const activePage = currentPath === '/shop.html' || currentPath === '/product.html'
+    ? 'shop'
+    : currentPath === '/' || currentPath === '/index.html'
+      ? 'home'
+      : currentPath === '/account.html'
+        ? 'account'
+        : currentPath === '/orders.html' || currentPath === '/order.html'
+          ? 'orders'
+          : '';
+  const activeLink = header.querySelector(`[data-nav="${activePage}"]`);
+  if (activeLink) {
+    activeLink.classList.add('active');
+    activeLink.setAttribute('aria-current', 'page');
+  }
+}
+
+function renderNavigation(user) {
+  const header = document.querySelector('#site-header');
+  const list = header?.querySelector('#primary-navigation-items');
+  if (!list) {
+    return;
+  }
+
+  list.replaceChildren();
+  addNavLink(list, 'Home', '/', 'home');
+  addNavLink(list, 'Shop', '/shop.html', 'shop');
+
+  if (user) {
+    addNavLink(list, 'My Account', '/account.html', 'account');
+    addNavLink(list, 'My Orders', '/orders.html', 'orders');
+
+    const item = document.createElement('li');
+    item.className = 'nav-item';
+    const button = document.createElement('button');
+    button.className = 'nav-link nav-logout';
+    button.type = 'button';
+    button.textContent = 'Logout';
+    button.addEventListener('click', async () => {
+      try {
+        await apiRequest('/api/auth/logout', { method: 'POST' });
+        window.location.assign('/');
+      } catch (error) {
+        showToast(error.message);
+      }
+    });
+    item.append(button);
+    list.append(item);
+  } else {
+    addNavLink(list, 'About', '/#about');
+    addNavLink(list, 'Contact', '/#contact');
+    addNavLink(list, 'Login', '/login.html', 'login');
+    addNavLink(list, 'Register', '/register.html', 'register');
+  }
+
+  markActivePage(header);
+}
 
 function renderHeader() {
   const header = document.querySelector('#site-header');
@@ -17,12 +91,7 @@ function renderHeader() {
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="primary-navigation">
-          <ul class="navbar-nav mx-auto my-3 my-lg-0">
-            <li class="nav-item"><a class="nav-link" data-nav="home" href="/">Home</a></li>
-            <li class="nav-item"><a class="nav-link" data-nav="shop" href="/shop.html">Shop</a></li>
-            <li class="nav-item"><a class="nav-link" href="/#about">About</a></li>
-            <li class="nav-item"><a class="nav-link" href="/#contact">Contact</a></li>
-          </ul>
+          <ul class="navbar-nav mx-auto my-3 my-lg-0" id="primary-navigation-items"></ul>
           <a class="nav-cart" href="/cart.html" aria-label="Shopping cart, ${getCartCount()} items">
             <i class="bi bi-bag" aria-hidden="true"></i>
             <span>Cart</span>
@@ -32,17 +101,10 @@ function renderHeader() {
       </div>
     </nav>`;
 
-  const currentPath = window.location.pathname;
-  const activePage = currentPath === '/shop.html' || currentPath === '/product.html'
-    ? 'shop'
-    : currentPath === '/' || currentPath === '/index.html'
-      ? 'home'
-      : '';
-  const activeLink = header.querySelector(`[data-nav="${activePage}"]`);
-  if (activeLink) {
-    activeLink.classList.add('active');
-    activeLink.setAttribute('aria-current', 'page');
-  }
+  renderNavigation(null);
+  apiRequest('/api/auth/me')
+    .then(({ user }) => renderNavigation(user))
+    .catch((error) => console.error('Unable to load authentication state.', error));
 }
 
 function renderFooter() {

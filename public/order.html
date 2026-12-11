@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="View the details and status of your Form & Field order.">
+    <meta name="theme-color" content="#f6f5f0">
+    <title>Order details — Form &amp; Field</title>
+    <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/vendor/bootstrap-icons/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/site.js"></script>
+    <script type="module" src="/js/order.js"></script>
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <main class="section-space">
+      <div class="container">
+        <p id="order-error" class="alert alert-danger d-none" role="alert"></p>
+        <section id="order-content" class="d-none" aria-labelledby="order-heading">
+          <div class="page-title-row">
+            <div>
+              <p class="eyebrow">Order details</p>
+              <h1 id="order-heading">Order <span id="order-reference"></span></h1>
+            </div>
+            <a class="text-link" href="/orders.html"><i class="bi bi-arrow-left" aria-hidden="true"></i> All orders</a>
+          </div>
+          <div class="row g-4">
+            <div class="col-lg-7">
+              <section class="account-card" aria-labelledby="order-items-heading">
+                <h2 id="order-items-heading">Items</h2>
+                <div id="order-items" class="order-item-list"></div>
+                <div class="summary-row summary-total"><span>Total</span><strong id="order-total"></strong></div>
+              </section>
+            </div>
+            <div class="col-lg-5">
+              <section class="account-card" aria-labelledby="delivery-heading">
+                <h2 id="delivery-heading">Delivery and status</h2>
+                <div class="order-status-block">
+                  <span>Order status</span><strong id="order-status" class="status-pill"></strong>
+                  <span>Payment status</span><strong id="payment-status" class="status-pill"></strong>
+                </div>
+                <div id="order-customer" class="order-customer-details"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+    <div id="store-toast" class="store-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+    <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
