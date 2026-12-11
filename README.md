@@ -10,23 +10,29 @@ Node.js, Express, and PostgreSQL.
 3. Copy `.env.example` to `.env` and set `DATABASE_URL` and a unique
    `SESSION_SECRET`.
 4. Install dependencies with `npm install`.
-5. Start the development server with `npm run dev`.
-6. Open `http://localhost:3000` for the storefront or
+5. Apply the schema with `npm run db:migrate`.
+6. Load the sample products with `npm run db:seed`.
+7. Start the development server with `npm run dev`.
+8. Open `http://localhost:3000` for the storefront or
    `http://localhost:3000/api/health` to verify the server is running.
 
 The storefront currently uses the sample catalog in `public/data/products.json`.
-Its cart is saved in the browser's local storage. Checkout is intentionally
-disabled until the order API is implemented. After creating the PostgreSQL
-database and configuring `DATABASE_URL` in `.env`, initialize it with:
+Its cart is saved in the browser's local storage. Checkout remains disabled
+until authentication and frontend checkout are integrated. The seed command
+reads the storefront catalog and only inserts products whose IDs are not
+already present. The storefront will be connected to the database-backed
+product API in a later stage.
 
-```sh
-npm run db:migrate
-npm run db:seed
-```
+## API
 
-The seed command reads the storefront sample catalog and only inserts products
-whose IDs are not already present. The storefront will be connected to the
-database-backed product API in a later stage.
+- `GET /api/products` returns the product catalog.
+- `GET /api/products/:id` returns one product.
+- `GET /api/categories` returns available categories.
+- `POST /api/orders` creates an order in a stock-safe database transaction.
+- `GET /api/orders/:reference` returns an order only to its owner.
+
+Order endpoints require an authenticated session. Session setup and the
+registration/login flows are implemented in the authentication stage.
 
 ## Planned project structure
 
