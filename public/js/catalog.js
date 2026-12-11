@@ -1,20 +1,15 @@
 import { addToCart } from './cart.js';
+import { apiRequest } from './api.js';
 import { showToast } from './site.js';
 
 let productsPromise;
 
-export function loadProducts() {
-  if (!productsPromise) {
-    productsPromise = fetch('/data/products.json')
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Catalog request failed with status ${response.status}.`);
-        }
-        return response.json();
-      })
+export function loadProducts({ refresh = false } = {}) {
+  if (refresh || !productsPromise) {
+    productsPromise = apiRequest('/api/products', { cache: 'no-store' })
       .then((products) => {
         if (!Array.isArray(products)) {
-          throw new TypeError('The product catalog must be an array.');
+          throw new TypeError('The product API must return an array.');
         }
         return products;
       })
@@ -24,6 +19,10 @@ export function loadProducts() {
       });
   }
   return productsPromise;
+}
+
+export function loadProduct(productId) {
+  return apiRequest(`/api/products/${encodeURIComponent(productId)}`, { cache: 'no-store' });
 }
 
 export function formatPrice(price) {

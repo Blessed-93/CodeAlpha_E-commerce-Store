@@ -1,3 +1,4 @@
+import { apiRequest } from './api.js';
 import { loadProducts, renderProductCard } from './catalog.js';
 
 const searchInput = document.querySelector('#product-search');
@@ -36,10 +37,12 @@ function renderProducts() {
   productGrid.classList.toggle('d-none', filtered.length === 0);
 }
 
-loadProducts()
-  .then((catalog) => {
+Promise.all([loadProducts(), apiRequest('/api/categories')])
+  .then(([catalog, categories]) => {
     products = catalog;
-    const categories = [...new Set(products.map((product) => product.category))].sort();
+    if (!Array.isArray(categories)) {
+      throw new TypeError('The category API must return an array.');
+    }
     categories.forEach((category) => {
       const option = document.createElement('option');
       option.value = category;

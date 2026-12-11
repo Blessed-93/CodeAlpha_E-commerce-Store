@@ -34,6 +34,7 @@ app.use('/vendor/bootstrap', express.static(path.join(__dirname, '..', 'node_mod
 app.use('/vendor/bootstrap-icons', express.static(path.join(__dirname, '..', 'node_modules', 'bootstrap-icons')));
 for (const page of [
   '/account.html',
+  '/checkout.html',
   '/orders.html',
   '/order.html',
   '/reset-password.html'

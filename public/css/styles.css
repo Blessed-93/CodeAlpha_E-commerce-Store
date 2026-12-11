@@ -672,6 +672,35 @@ a {
   padding-top: 1rem;
 }
 
+.checkout-items {
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 0.9rem;
+  padding-bottom: 0.9rem;
+}
+
+.checkout-line {
+  align-items: start;
+  display: flex;
+  font-size: 0.87rem;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.checkout-line > div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.checkout-line span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.checkout-line > strong {
+  white-space: nowrap;
+}
+
 .summary-note,
 .checkout-note {
   color: var(--muted);

@@ -17,12 +17,12 @@ Node.js, Express, and PostgreSQL.
 8. Open `http://localhost:3000` for the storefront or
    `http://localhost:3000/api/health` to verify the server is running.
 
-The storefront currently uses the sample catalog in `public/data/products.json`.
-Its cart is saved in the browser's local storage. Checkout remains disabled
-until the frontend checkout flow is integrated. The seed command reads the
-storefront catalog and only inserts products whose IDs are not already present.
-The storefront will be connected to the database-backed product API in a later
-stage.
+The storefront reads products and categories from the PostgreSQL API. The
+repeatable seed command imports the sample catalog in `public/data/products.json`.
+The cart is saved in browser local storage. Authenticated checkout submits only
+product IDs and quantities; the server loads current prices, validates stock,
+and creates the order transactionally. This initial version records payment as
+pending and does not collect payment.
 
 ## API
 
@@ -46,6 +46,10 @@ authentication, account, and order requests require a CSRF token obtained from
 `GET /api/auth/csrf-token`. Password-reset requests use generic responses to
 avoid revealing whether an email belongs to an account. Reset tokens expire
 after 30 minutes, are stored only as SHA-256 hashes, and are single-use.
+
+Checkout redirects guests to sign in and preserves the local-storage cart.
+After a successful order, the cart is cleared and the customer is shown the
+owner-verified order details and pending payment status.
 
 Password-reset email delivery is disabled until SMTP is configured in `.env`.
 Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and `SMTP_FROM`; set both
@@ -94,4 +98,4 @@ package.json
 4. Product APIs and transactional order processing
 5. Authentication, user accounts, and order history
 6. Secure password-reset workflow (complete; SMTP must be configured)
-7. Frontend/API integration and end-to-end testing
+7. Frontend/API integration (implemented; database-backed end-to-end verification requires PostgreSQL)

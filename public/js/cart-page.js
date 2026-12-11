@@ -1,5 +1,5 @@
 import { loadProducts, formatPrice } from './catalog.js';
-import { getCart, removeFromCart, setCartQuantity } from './cart.js';
+import { removeFromCart, resolveCartProducts, setCartQuantity } from './cart.js';
 import { showToast } from './site.js';
 
 const emptyState = document.querySelector('#cart-empty');
@@ -92,23 +92,7 @@ function createCartLine(product, quantity) {
 async function renderCart() {
   try {
     const products = await loadProducts();
-    const productById = new Map(products.map((product) => [product.id, product]));
-    let items = getCart();
-
-    items.forEach((item) => {
-      const product = productById.get(item.id);
-      if (!product || product.stock_quantity < 1) {
-        removeFromCart(item.id);
-      } else if (item.quantity > product.stock_quantity) {
-        setCartQuantity(product, product.stock_quantity);
-      }
-    });
-
-    items = getCart().filter((item) => productById.has(item.id));
-    const pricedItems = items.map((item) => ({
-      ...item,
-      product: productById.get(item.id)
-    }));
+    const pricedItems = resolveCartProducts(products);
 
     cartItems.replaceChildren(...pricedItems.map(({ product, quantity }) => createCartLine(product, quantity)));
     const total = pricedItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0);

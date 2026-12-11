@@ -4,7 +4,10 @@ import { formatPrice } from './catalog.js';
 
 const orderContent = document.querySelector('#order-content');
 const orderError = document.querySelector('#order-error');
-const reference = new URLSearchParams(window.location.search).get('reference');
+const orderConfirmation = document.querySelector('#order-confirmation');
+const searchParams = new URLSearchParams(window.location.search);
+const reference = searchParams.get('reference');
+const isNewOrder = searchParams.get('placed') === '1';
 
 function addDetailRow(container, label, value) {
   const row = document.createElement('div');
@@ -56,6 +59,9 @@ async function loadOrder() {
   addDetailRow(document.querySelector('#order-customer'), 'Delivery address', order.deliveryAddress);
   document.querySelector('#order-total').textContent = formatPrice(order.totalAmount);
   orderContent.classList.remove('d-none');
+  if (isNewOrder) {
+    orderConfirmation.classList.remove('d-none');
+  }
 }
 
 loadOrder().catch((error) => {
