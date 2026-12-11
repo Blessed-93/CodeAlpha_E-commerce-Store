@@ -1,13 +1,23 @@
 const HttpError = require('../errors/http-error');
 const {
   authenticateUser,
+  createPasswordReset,
   getUserById,
-  registerUser
+  invalidatePasswordResetToken,
+  registerUser,
+  resetUserPassword
 } = require('../services/auth-service');
+const {
+  getPasswordResetEmailConfig,
+  sendPasswordResetEmail
+} = require('../services/email-service');
 const { destroySession, regenerateSession, saveSession } = require('../utils/session');
 
 const REMEMBERED_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const STANDARD_SESSION_MS = 2 * 60 * 60 * 1000;
+const PASSWORD_RESET_MIN_RESPONSE_MS = 200;
+const PASSWORD_RESET_REQUEST_MESSAGE =
+  'If an account exists for that email address, password reset instructions will be sent.';
 
 async function register(req, res) {
   await registerUser({
@@ -67,4 +77,66 @@ async function logout(req, res) {
   res.json({ message: 'You have been signed out.' });
 }
 
-module.exports = { currentUser, login, logout, register };
+async function requestPasswordReset(req, res) {
+  const requestStartedAt = Date.now();
+  let emailConfig;
+  try {
+    emailConfig = getPasswordResetEmailConfig();
+  } catch (error) {
+    if (error.code === 'EMAIL_NOT_CONFIGURED') {
+      res.status(503).json({
+        error: 'Password reset email is not configured. Please contact store support.'
+      });
+      return;
+    }
+    throw error;
+  }
+
+  const reset = await createPasswordReset(req.body.email);
+  if (reset) {
+    // Send after the generic response so SMTP timing cannot disclose account existence.
+    setImmediate(async () => {
+      try {
+        await sendPasswordResetEmail(emailConfig, reset.email, reset.token);
+      } catch (error) {
+        console.error(
+          'Password-reset email delivery failed:',
+          typeof error.code === 'string' ? error.code : error.name
+        );
+        try {
+          await invalidatePasswordResetToken(reset.token);
+        } catch (invalidationError) {
+          console.error(
+            'Unable to invalidate an undelivered password-reset token:',
+            typeof invalidationError.code === 'string'
+              ? invalidationError.code
+              : invalidationError.name
+          );
+        }
+      }
+    });
+  }
+
+  const remainingDelay = PASSWORD_RESET_MIN_RESPONSE_MS - (Date.now() - requestStartedAt);
+  if (remainingDelay > 0) {
+    await new Promise((resolve) => setTimeout(resolve, remainingDelay));
+  }
+  res.status(202).json({ message: PASSWORD_RESET_REQUEST_MESSAGE });
+}
+
+async function completePasswordReset(req, res) {
+  await resetUserPassword({
+    token: req.body.token,
+    newPassword: req.body.password
+  });
+  res.json({ message: 'Your password has been reset. You can now sign in.' });
+}
+
+module.exports = {
+  completePasswordReset,
+  currentUser,
+  login,
+  logout,
+  register,
+  requestPasswordReset
+};

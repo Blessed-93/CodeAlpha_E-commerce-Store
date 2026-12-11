@@ -32,11 +32,20 @@ app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 app.use('/vendor/bootstrap', express.static(path.join(__dirname, '..', 'node_modules', 'bootstrap', 'dist')));
 app.use('/vendor/bootstrap-icons', express.static(path.join(__dirname, '..', 'node_modules', 'bootstrap-icons')));
-for (const page of ['/account.html', '/orders.html', '/order.html']) {
+for (const page of [
+  '/account.html',
+  '/orders.html',
+  '/order.html',
+  '/reset-password.html'
+]) {
+  const headers = { 'Cache-Control': 'no-store' };
+  if (page === '/reset-password.html') {
+    headers['Referrer-Policy'] = 'no-referrer';
+  }
   app.get(page, (req, res, next) => {
     res.sendFile(
       path.join(__dirname, '..', 'public', page.slice(1)),
-      { cacheControl: false, headers: { 'Cache-Control': 'no-store' } },
+      { cacheControl: false, headers },
       next
     );
   });

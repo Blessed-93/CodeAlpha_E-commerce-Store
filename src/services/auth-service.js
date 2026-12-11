@@ -1,8 +1,14 @@
 const bcrypt = require('bcrypt');
 const pool = require('../config/database');
 const HttpError = require('../errors/http-error');
+const {
+  createPasswordResetToken,
+  hashPasswordResetToken,
+  isValidPasswordResetToken
+} = require('../utils/password-reset-token');
 
 const BCRYPT_ROUNDS = 12;
+const PASSWORD_RESET_TTL_MINUTES = 30;
 
 function serializeUser(user) {
   return {
@@ -125,6 +131,133 @@ async function changeUserPassword({ userId, currentPassword, newPassword, sessio
   }
 }
 
+async function createPasswordReset(email) {
+  const client = await pool.connect();
+  let transactionStarted = false;
+  try {
+    await client.query('BEGIN');
+    transactionStarted = true;
+
+    const userResult = await client.query(
+      'SELECT id, email FROM users WHERE email = $1 FOR UPDATE',
+      [email]
+    );
+    if (userResult.rowCount === 0) {
+      await client.query('COMMIT');
+      transactionStarted = false;
+      return null;
+    }
+
+    const user = userResult.rows[0];
+    const token = createPasswordResetToken();
+    await client.query('DELETE FROM password_reset_tokens WHERE user_id = $1', [user.id]);
+    await client.query(
+      `INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
+       VALUES ($1, $2, now() + interval '${PASSWORD_RESET_TTL_MINUTES} minutes')`,
+      [user.id, hashPasswordResetToken(token)]
+    );
+
+    await client.query('COMMIT');
+    transactionStarted = false;
+    return { email: user.email, token };
+  } catch (error) {
+    if (transactionStarted) {
+      try {
+        await client.query('ROLLBACK');
+      } catch (rollbackError) {
+        console.error('Unable to roll back password reset request:', rollbackError);
+      }
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+async function invalidatePasswordResetToken(token) {
+  await pool.query(
+    `UPDATE password_reset_tokens
+     SET used_at = now()
+     WHERE token_hash = $1 AND used_at IS NULL`,
+    [hashPasswordResetToken(token)]
+  );
+}
+
+async function resetUserPassword({ token, newPassword }) {
+  if (!isValidPasswordResetToken(token)) {
+    throw new HttpError(400, 'This password reset link is invalid or has expired.');
+  }
+
+  const tokenHash = hashPasswordResetToken(token);
+  const client = await pool.connect();
+  let transactionStarted = false;
+  try {
+    await client.query('BEGIN');
+    transactionStarted = true;
+
+    const candidateResult = await client.query(
+      `SELECT user_id
+       FROM password_reset_tokens
+       WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()`,
+      [tokenHash]
+    );
+    if (candidateResult.rowCount === 0) {
+      throw new HttpError(400, 'This password reset link is invalid or has expired.');
+    }
+
+    const userId = candidateResult.rows[0].user_id;
+    const userResult = await client.query(
+      'SELECT id FROM users WHERE id = $1 FOR UPDATE',
+      [userId]
+    );
+    if (userResult.rowCount === 0) {
+      throw new HttpError(400, 'This password reset link is invalid or has expired.');
+    }
+
+    const tokenResult = await client.query(
+      `SELECT id
+       FROM password_reset_tokens
+       WHERE token_hash = $1 AND user_id = $2 AND used_at IS NULL AND expires_at > now()
+       FOR UPDATE`,
+      [tokenHash, userId]
+    );
+    if (tokenResult.rowCount === 0) {
+      throw new HttpError(400, 'This password reset link is invalid or has expired.');
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    await client.query(
+      'UPDATE users SET password_hash = $1 WHERE id = $2',
+      [passwordHash, userId]
+    );
+    await client.query(
+      `UPDATE password_reset_tokens
+       SET used_at = now()
+       WHERE user_id = $1 AND used_at IS NULL`,
+      [userId]
+    );
+    await client.query(
+      `DELETE FROM user_sessions
+       WHERE sess ->> 'userId' = $1`,
+      [String(userId)]
+    );
+
+    await client.query('COMMIT');
+    transactionStarted = false;
+  } catch (error) {
+    if (transactionStarted) {
+      try {
+        await client.query('ROLLBACK');
+      } catch (rollbackError) {
+        console.error('Unable to roll back password reset:', rollbackError);
+      }
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 async function listUserOrders(userId) {
   const result = await pool.query(
     `SELECT o.order_reference, o.total_amount::text, o.order_status,
@@ -150,8 +283,11 @@ async function listUserOrders(userId) {
 module.exports = {
   authenticateUser,
   changeUserPassword,
+  createPasswordReset,
   getUserById,
+  invalidatePasswordResetToken,
   listUserOrders,
   registerUser,
+  resetUserPassword,
   updateUserProfile
 };

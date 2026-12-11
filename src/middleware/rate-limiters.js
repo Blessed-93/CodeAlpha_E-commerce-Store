@@ -16,4 +16,25 @@ const registrationLimiter = rateLimit({
   message: { error: 'Too many registration attempts. Please try again later.' }
 });
 
-module.exports = { loginLimiter, registrationLimiter };
+const passwordResetRequestLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Too many password reset requests. Please try again later.' }
+});
+
+const passwordResetCompletionLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Too many password reset attempts. Please try again later.' }
+});
+
+module.exports = {
+  loginLimiter,
+  passwordResetCompletionLimiter,
+  passwordResetRequestLimiter,
+  registrationLimiter
+};

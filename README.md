@@ -19,10 +19,10 @@ Node.js, Express, and PostgreSQL.
 
 The storefront currently uses the sample catalog in `public/data/products.json`.
 Its cart is saved in the browser's local storage. Checkout remains disabled
-until authentication and frontend checkout are integrated. The seed command
-reads the storefront catalog and only inserts products whose IDs are not
-already present. The storefront will be connected to the database-backed
-product API in a later stage.
+until the frontend checkout flow is integrated. The seed command reads the
+storefront catalog and only inserts products whose IDs are not already present.
+The storefront will be connected to the database-backed product API in a later
+stage.
 
 ## API
 
@@ -33,6 +33,9 @@ product API in a later stage.
 - `GET /api/orders/:reference` returns an order only to its owner.
 - `POST /api/auth/register`, `/api/auth/login`, and `/api/auth/logout` manage
   customer sessions.
+- `POST /api/auth/password-reset/request` requests a reset email.
+- `POST /api/auth/password-reset/complete` validates a reset token and sets a
+  new password.
 - `GET /api/auth/me` returns the current customer.
 - `GET /api/account` and `PATCH /api/account` read and update profile details.
 - `PATCH /api/account/password` changes the password.
@@ -40,8 +43,16 @@ product API in a later stage.
 
 Order and account endpoints require an authenticated session. Mutating
 authentication, account, and order requests require a CSRF token obtained from
-`GET /api/auth/csrf-token`. Password-reset routes and email delivery are the
-next authentication stage.
+`GET /api/auth/csrf-token`. Password-reset requests use generic responses to
+avoid revealing whether an email belongs to an account. Reset tokens expire
+after 30 minutes, are stored only as SHA-256 hashes, and are single-use.
+
+Password-reset email delivery is disabled until SMTP is configured in `.env`.
+Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and `SMTP_FROM`; set both
+`SMTP_USER` and `SMTP_PASSWORD` when the server requires authentication.
+`APP_BASE_URL` must be the public application URL and use HTTPS in production.
+When these settings are missing or invalid, the reset-request endpoint returns
+a generic service-unavailable response and never returns a reset token.
 
 Registration requires a 12-character password with at least three character
 types. Passwords are bcrypt-hashed. Sessions are stored in PostgreSQL and use
@@ -82,5 +93,5 @@ package.json
 3. PostgreSQL schema, migrations, and sample products
 4. Product APIs and transactional order processing
 5. Authentication, user accounts, and order history
-6. Secure password-reset workflow
+6. Secure password-reset workflow (complete; SMTP must be configured)
 7. Frontend/API integration and end-to-end testing
