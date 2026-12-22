@@ -19,6 +19,9 @@ Node.js, Express, and PostgreSQL.
 
 The storefront reads products and categories from the PostgreSQL API. The
 repeatable seed command imports the sample catalog in `public/data/products.json`.
+Prices are shown in Kenyan shillings (KSh). Migration
+`004_convert_prices_to_kes.sql` converts existing catalog and order values using
+a one-time exchange-rate snapshot; new sample catalog prices are already in KSh.
 The cart is saved in browser local storage. Authenticated checkout submits only
 product IDs and quantities; the server loads current prices, validates stock,
 and creates the order transactionally. This initial version records payment as
@@ -28,6 +31,9 @@ pending and does not collect payment.
 
 - `GET /api/products` returns the product catalog.
 - `GET /api/products/:id` returns one product.
+- `GET /api/products/:id/reviews` returns verified customer reviews.
+- `POST /api/products/:id/reviews` lets an authenticated customer who ordered the
+  product in a completed order submit one rating and review.
 - `GET /api/categories` returns available categories.
 - `POST /api/contact` sends a validated contact message to the configured store email.
 - `POST /api/orders` creates an order in a stock-safe database transaction.

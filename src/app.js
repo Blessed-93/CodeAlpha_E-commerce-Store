@@ -80,7 +80,7 @@ for (const page of [
 }
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-app.use('/api/products', productRoutes);
+app.use('/api/products', preventCaching, sessionMiddleware, csrfProtection, productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/contact', preventCaching, sessionMiddleware, csrfProtection, contactRoutes);
 app.use('/api/admin', preventCaching, sessionMiddleware, csrfProtection, adminProductRoutes);

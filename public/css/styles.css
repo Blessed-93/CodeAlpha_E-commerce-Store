@@ -744,6 +744,65 @@ a {
   text-underline-offset: 0.2rem;
 }
 
+.tenda-guide {
+  background: #fffaf5;
+  border-top: 1px solid var(--line);
+}
+
+.tenda-guide-intro {
+  color: var(--muted);
+  line-height: 1.75;
+  margin: 1rem 0 1.5rem;
+  max-width: 38rem;
+}
+
+.tenda-guide-highlights {
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 2rem;
+}
+
+.tenda-guide-highlights article {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  padding: 1rem;
+}
+
+.tenda-guide-highlights h3 {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.tenda-guide-highlights p,
+.tenda-faq p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+  margin-bottom: 0;
+}
+
+.tenda-faq h3 {
+  font-size: 1.2rem;
+  font-weight: 650;
+  margin-bottom: 0.8rem;
+}
+
+.tenda-faq details {
+  border-top: 1px solid var(--line);
+  padding: 0.85rem 0;
+}
+
+.tenda-faq summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tenda-faq p {
+  margin-top: 0.55rem;
+}
+
 .admin-intro {
   color: var(--muted);
 }
@@ -1142,6 +1201,109 @@ a {
   margin: 1.25rem 0;
 }
 
+.stock-status.stock-low {
+  color: var(--clay);
+  font-weight: 650;
+}
+
+.product-reviews {
+  border-top: 1px solid var(--line);
+  margin-top: clamp(3rem, 6vw, 5rem);
+  padding-top: clamp(2rem, 4vw, 3rem);
+}
+
+.review-section-heading {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.review-section-heading h2 {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 600;
+  margin: 0;
+}
+
+.review-summary {
+  color: var(--muted);
+  margin: 0;
+}
+
+.review-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.review-card {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1rem;
+}
+
+.review-card-header {
+  align-items: center;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  gap: 0.4rem 1rem;
+  justify-content: space-between;
+}
+
+.review-verified {
+  color: var(--sage-dark);
+  font-weight: 650;
+}
+
+.review-card-header time {
+  font-size: 0.82rem;
+}
+
+.review-stars {
+  color: var(--brand-dark);
+  letter-spacing: 0.08em;
+  margin: 0.4rem 0;
+}
+
+.review-text {
+  line-height: 1.7;
+  margin-bottom: 0;
+  white-space: pre-wrap;
+}
+
+.review-empty,
+.review-access-message {
+  color: var(--muted);
+}
+
+.review-access {
+  background: var(--surface);
+  border-radius: 0.4rem;
+  margin-top: 2rem;
+  max-width: 48rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.review-access h3 {
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+
+.review-access-message {
+  margin: 0;
+}
+
+.review-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.review-form .form-label {
+  margin: 0;
+}
+
 .quantity-control {
   max-width: 9rem;
 }
@@ -1161,6 +1323,10 @@ a {
 .cart-items {
   display: grid;
   gap: 1rem;
+}
+
+.tenda-guide-highlights {
+  grid-template-columns: 1fr;
 }
 
 .cart-line {
