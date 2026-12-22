@@ -94,7 +94,16 @@ function makeProductRow(product) {
   editButton.className = 'btn btn-sm btn-outline-brand';
   editButton.textContent = 'Edit';
   editButton.addEventListener('click', () => editProduct(product));
-  actionCell.append(editButton);
+  const deleteButton = document.createElement('button');
+  deleteButton.type = 'button';
+  deleteButton.className = 'btn btn-sm btn-outline-danger';
+  deleteButton.textContent = 'Delete';
+  deleteButton.setAttribute('aria-label', `Delete ${product.name}`);
+  deleteButton.addEventListener('click', () => deleteProduct(product, deleteButton));
+  const actions = document.createElement('div');
+  actions.className = 'd-flex flex-wrap gap-2';
+  actions.append(editButton, deleteButton);
+  actionCell.append(actions);
 
   row.append(productCell, priceCell, stockCell, actionCell);
   return row;
@@ -260,6 +269,36 @@ async function loadProducts() {
 async function loadOrders() {
   orders = await apiRequest('/api/admin/orders', { cache: 'no-store' });
   renderOrders();
+}
+
+async function deleteProduct(product, button) {
+  if (!window.confirm(`Delete "${product.name}"? Products included in past orders cannot be deleted.`)) {
+    return;
+  }
+
+  button.disabled = true;
+  clearStatus();
+  try {
+    await apiRequest(`/api/admin/products/${encodeURIComponent(product.id)}`, {
+      method: 'DELETE'
+    });
+  } catch (error) {
+    showStatus(error.message, true);
+    button.disabled = false;
+    return;
+  }
+
+  if (productIdField.value === String(product.id)) {
+    resetForm();
+  }
+  try {
+    await loadProducts();
+    showStatus(`"${product.name}" was removed from the catalog.`);
+  } catch (error) {
+    showStatus(`Product deleted, but the inventory could not refresh: ${error.message}`, true);
+  } finally {
+    button.disabled = false;
+  }
 }
 
 form.addEventListener('submit', async (event) => {

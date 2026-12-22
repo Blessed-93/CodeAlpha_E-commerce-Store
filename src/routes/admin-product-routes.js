@@ -3,7 +3,8 @@ const { body, param } = require('express-validator');
 const {
   addProduct,
   editProduct,
-  listProducts
+  listProducts,
+  removeProduct
 } = require('../controllers/admin-product-controller');
 const requireAdmin = require('../middleware/require-admin');
 const validateRequest = require('../middleware/validate-request');
@@ -61,6 +62,15 @@ router.put(
   productValidators,
   validateRequest,
   editProduct
+);
+router.delete(
+  '/products/:id',
+  param('id')
+    .isInt({ min: 1, max: Number.MAX_SAFE_INTEGER })
+    .withMessage('Invalid product ID.')
+    .bail().toInt(),
+  validateRequest,
+  removeProduct
 );
 
 module.exports = router;

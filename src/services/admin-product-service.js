@@ -76,4 +76,30 @@ async function updateProduct(productId, product) {
   return serializeProduct(result.rows[0]);
 }
 
-module.exports = { createProduct, listAdminProducts, updateProduct };
+async function deleteProduct(productId) {
+  let result;
+  try {
+    result = await pool.query(
+      'DELETE FROM products WHERE id = $1',
+      [productId]
+    );
+  } catch (error) {
+    if (
+      ['23001', '23503'].includes(error.code)
+      && error.constraint === 'order_items_product_id_fkey'
+    ) {
+      throw new HttpError(409, 'Products included in past orders cannot be deleted.');
+    }
+    throw error;
+  }
+  if (result.rowCount === 0) {
+    throw new HttpError(404, 'Product not found.');
+  }
+}
+
+module.exports = {
+  createProduct,
+  deleteProduct,
+  listAdminProducts,
+  updateProduct
+};

@@ -1,5 +1,6 @@
 const {
   createProduct,
+  deleteProduct,
   listAdminProducts,
   updateProduct
 } = require('../services/admin-product-service');
@@ -16,4 +17,9 @@ async function editProduct(req, res) {
   res.json(await updateProduct(req.params.id, req.body));
 }
 
-module.exports = { addProduct, editProduct, listProducts };
+async function removeProduct(req, res) {
+  await deleteProduct(req.params.id);
+  res.status(204).end();
+}
+
+module.exports = { addProduct, editProduct, listProducts, removeProduct };
