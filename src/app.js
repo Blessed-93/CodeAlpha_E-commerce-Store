@@ -2,6 +2,7 @@ const path = require('node:path');
 const express = require('express');
 const helmet = require('helmet');
 const { csrfSync } = require('csrf-sync');
+const adminProductRoutes = require('./routes/admin-product-routes');
 const accountRoutes = require('./routes/account-routes');
 const authRoutes = require('./routes/auth-routes');
 const categoryRoutes = require('./routes/category-routes');
@@ -9,6 +10,7 @@ const contactRoutes = require('./routes/contact-routes');
 const orderRoutes = require('./routes/order-routes');
 const productRoutes = require('./routes/product-routes');
 const sessionMiddleware = require('./config/session');
+const requireAdminPage = require('./middleware/require-admin-page');
 const requirePageAuth = require('./middleware/require-page-auth');
 const { apiNotFound, errorHandler } = require('./middleware/error-handler');
 
@@ -40,6 +42,19 @@ app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 app.use('/vendor/bootstrap', express.static(path.join(__dirname, '..', 'node_modules', 'bootstrap', 'dist')));
 app.use('/vendor/bootstrap-icons', express.static(path.join(__dirname, '..', 'node_modules', 'bootstrap-icons')));
+app.get(
+  '/admin.html',
+  preventCaching,
+  sessionMiddleware,
+  requireAdminPage,
+  (req, res, next) => {
+    res.sendFile(
+      path.join(__dirname, '..', 'public', 'admin.html'),
+      { cacheControl: false, headers: { 'Cache-Control': 'no-store' } },
+      next
+    );
+  }
+);
 for (const page of [
   '/account.html',
   '/checkout.html',
@@ -67,6 +82,7 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/contact', preventCaching, sessionMiddleware, csrfProtection, contactRoutes);
+app.use('/api/admin', preventCaching, sessionMiddleware, csrfProtection, adminProductRoutes);
 
 app.use('/api/auth', preventCaching, sessionMiddleware);
 app.get('/api/auth/csrf-token', (req, res) => {

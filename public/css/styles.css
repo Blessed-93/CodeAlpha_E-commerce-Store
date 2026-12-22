@@ -368,6 +368,134 @@ a {
   text-underline-offset: 0.2rem;
 }
 
+.admin-intro {
+  color: var(--muted);
+}
+
+.admin-metrics {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 2rem 0;
+}
+
+.admin-metric,
+.inventory-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+}
+
+.admin-metric {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.25rem;
+}
+
+.admin-metric-label {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.admin-metric strong {
+  font-size: 1.55rem;
+  font-weight: 650;
+}
+
+.admin-form-heading,
+.inventory-heading {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.admin-form-heading h2,
+.inventory-heading h2 {
+  font-size: 1.2rem;
+  font-weight: 650;
+  margin: 0;
+}
+
+.inventory-card {
+  overflow: hidden;
+}
+
+.inventory-heading {
+  align-items: end;
+  padding: 1.25rem;
+}
+
+.inventory-search {
+  max-width: 16rem;
+}
+
+.inventory-table {
+  min-width: 34rem;
+}
+
+.inventory-table thead th {
+  background: #f8f8f4;
+  color: var(--muted);
+  font-size: 0.77rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.inventory-product {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  min-width: 12rem;
+}
+
+.inventory-product > div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.inventory-product strong {
+  font-size: 0.86rem;
+}
+
+.inventory-product span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+.inventory-thumbnail {
+  aspect-ratio: 1;
+  border-radius: 0.2rem;
+  object-fit: cover;
+  width: 3rem;
+}
+
+.stock-badge {
+  border-radius: 999px;
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 650;
+  padding: 0.35rem 0.6rem;
+  white-space: nowrap;
+}
+
+.stock-available {
+  background: #edf3ee;
+  color: #355a42;
+}
+
+.stock-low {
+  background: #fbf1dc;
+  color: #79550a;
+}
+
+.stock-empty {
+  background: #f8e9e7;
+  color: #8c3730;
+}
+
 .site-footer {
   background: var(--ink);
   color: white;

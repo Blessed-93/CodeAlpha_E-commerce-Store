@@ -41,6 +41,8 @@ pending and does not collect payment.
 - `GET /api/account` and `PATCH /api/account` read and update profile details.
 - `PATCH /api/account/password` changes the password.
 - `GET /api/account/orders` returns the signed-in customer's order history.
+- `GET /api/admin/products`, `POST /api/admin/products`, and
+  `PUT /api/admin/products/:id` manage the catalog for administrators.
 
 Order and account endpoints require an authenticated session. Mutating
 authentication, account, and order requests require a CSRF token obtained from
@@ -66,6 +68,21 @@ Registration requires a 12-character password with at least three character
 types. Passwords are bcrypt-hashed. Sessions are stored in PostgreSQL and use
 HTTP-only, SameSite cookies; production cookies are secure-only. Remembered
 sessions last up to 30 days, while standard sessions last up to 2 hours.
+
+## Admin catalog
+
+Run database migrations, register the account that should manage the store,
+then grant it administrator access from the project directory:
+
+```text
+npm run db:migrate
+npm run admin:grant -- admin@example.com
+```
+
+The command only updates an existing account; public registration never grants
+admin access. Administrators can add products and edit product details, pricing,
+and stock from `/admin.html`. Product images must use HTTPS on
+`images.unsplash.com`; products referenced by past orders cannot be deleted.
 
 ## Planned project structure
 

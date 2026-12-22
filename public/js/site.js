@@ -27,6 +27,8 @@ function markActivePage(header) {
         ? 'account'
         : currentPath === '/orders.html' || currentPath === '/order.html'
           ? 'orders'
+          : currentPath === '/admin.html'
+            ? 'admin'
           : '';
   const activeLink = header.querySelector(`[data-nav="${activePage}"]`);
   if (activeLink) {
@@ -49,6 +51,9 @@ function renderNavigation(user) {
   if (user) {
     addNavLink(list, 'My Account', '/account.html', 'account');
     addNavLink(list, 'My Orders', '/orders.html', 'orders');
+    if (user.role === 'admin') {
+      addNavLink(list, 'Admin', '/admin.html', 'admin');
+    }
 
     const item = document.createElement('li');
     item.className = 'nav-item';

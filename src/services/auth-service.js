@@ -16,6 +16,7 @@ function serializeUser(user) {
     fullName: user.full_name,
     email: user.email,
     phone: user.phone,
+    role: user.role || 'customer',
     createdAt: user.created_at
   };
 }
@@ -26,7 +27,7 @@ async function registerUser({ fullName, email, phone, password }) {
     const result = await pool.query(
       `INSERT INTO users (full_name, email, phone, password_hash)
        VALUES ($1, $2, $3, $4)
-       RETURNING id, full_name, email, phone, created_at`,
+       RETURNING id, full_name, email, phone, role, created_at`,
       [fullName, email, phone, passwordHash]
     );
     return serializeUser(result.rows[0]);
@@ -40,7 +41,7 @@ async function registerUser({ fullName, email, phone, password }) {
 
 async function authenticateUser(email, password) {
   const result = await pool.query(
-    `SELECT id, full_name, email, phone, password_hash, created_at
+    `SELECT id, full_name, email, phone, password_hash, role, created_at
      FROM users
      WHERE email = $1`,
     [email]
@@ -54,7 +55,7 @@ async function authenticateUser(email, password) {
 
 async function getUserById(userId) {
   const result = await pool.query(
-    `SELECT id, full_name, email, phone, created_at
+    `SELECT id, full_name, email, phone, role, created_at
      FROM users
      WHERE id = $1`,
     [userId]
@@ -67,7 +68,7 @@ async function updateUserProfile(userId, { fullName, phone }) {
     `UPDATE users
      SET full_name = $1, phone = $2
      WHERE id = $3
-     RETURNING id, full_name, email, phone, created_at`,
+     RETURNING id, full_name, email, phone, role, created_at`,
     [fullName, phone, userId]
   );
   if (result.rowCount === 0) {

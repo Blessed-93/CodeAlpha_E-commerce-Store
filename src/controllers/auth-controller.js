@@ -41,7 +41,14 @@ async function login(req, res) {
     ? REMEMBERED_SESSION_MS
     : STANDARD_SESSION_MS;
   await saveSession(req);
-  res.json({ user: { id: String(user.id), fullName: user.full_name, email: user.email } });
+  res.json({
+    user: {
+      id: String(user.id),
+      fullName: user.full_name,
+      email: user.email,
+      role: user.role
+    }
+  });
 }
 
 async function currentUser(req, res) {
