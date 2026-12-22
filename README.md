@@ -98,4 +98,4 @@ package.json
 4. Product APIs and transactional order processing
 5. Authentication, user accounts, and order history
 6. Secure password-reset workflow (complete; SMTP must be configured)
-7. Frontend/API integration (implemented; database-backed end-to-end verification requires PostgreSQL)
+7. Frontend/API integration (implemented; database-backed catalog, authenticated checkout, order ownership, and stock updates verified locally)
