@@ -5,6 +5,7 @@ const { csrfSync } = require('csrf-sync');
 const accountRoutes = require('./routes/account-routes');
 const authRoutes = require('./routes/auth-routes');
 const categoryRoutes = require('./routes/category-routes');
+const contactRoutes = require('./routes/contact-routes');
 const orderRoutes = require('./routes/order-routes');
 const productRoutes = require('./routes/product-routes');
 const sessionMiddleware = require('./config/session');
@@ -65,6 +66,7 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
+app.use('/api/contact', preventCaching, sessionMiddleware, csrfProtection, contactRoutes);
 
 app.use('/api/auth', preventCaching, sessionMiddleware);
 app.get('/api/auth/csrf-token', (req, res) => {

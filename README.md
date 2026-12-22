@@ -29,6 +29,7 @@ pending and does not collect payment.
 - `GET /api/products` returns the product catalog.
 - `GET /api/products/:id` returns one product.
 - `GET /api/categories` returns available categories.
+- `POST /api/contact` sends a validated contact message to the configured store email.
 - `POST /api/orders` creates an order in a stock-safe database transaction.
 - `GET /api/orders/:reference` returns an order only to its owner.
 - `POST /api/auth/register`, `/api/auth/login`, and `/api/auth/logout` manage
@@ -48,15 +49,18 @@ avoid revealing whether an email belongs to an account. Reset tokens expire
 after 30 minutes, are stored only as SHA-256 hashes, and are single-use.
 
 Checkout redirects guests to sign in and preserves the local-storage cart.
+Account, checkout, order-history, and order-detail pages redirect guests to
+sign in before serving page content, preserving the requested destination.
 After a successful order, the cart is cleared and the customer is shown the
 owner-verified order details and pending payment status.
 
-Password-reset email delivery is disabled until SMTP is configured in `.env`.
-Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and `SMTP_FROM`; set both
+Password-reset and contact-form email delivery are disabled until SMTP is
+configured in `.env`. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and
+`SMTP_FROM`; set `CONTACT_EMAIL` to the store inbox, and set both
 `SMTP_USER` and `SMTP_PASSWORD` when the server requires authentication.
 `APP_BASE_URL` must be the public application URL and use HTTPS in production.
-When these settings are missing or invalid, the reset-request endpoint returns
-a generic service-unavailable response and never returns a reset token.
+When SMTP is missing or invalid, email endpoints return a service-unavailable
+response; password reset never returns a reset token.
 
 Registration requires a 12-character password with at least three character
 types. Passwords are bcrypt-hashed. Sessions are stored in PostgreSQL and use

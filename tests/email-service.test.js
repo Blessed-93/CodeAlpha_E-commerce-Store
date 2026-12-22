@@ -1,6 +1,11 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { getPasswordResetEmailConfig } = require('../src/services/email-service');
+const nodemailer = require('nodemailer');
+const {
+  getContactEmailConfig,
+  getPasswordResetEmailConfig,
+  sendContactEmail
+} = require('../src/services/email-service');
 
 const smtpEnvironment = {
   APP_BASE_URL: 'https://store.example',
@@ -40,4 +45,44 @@ test('password reset email configuration rejects missing or unsafe production se
     () => getPasswordResetEmailConfig({ ...smtpEnvironment, APP_BASE_URL: 'http://store.example' }),
     (error) => error.code === 'EMAIL_NOT_CONFIGURED'
   );
+});
+
+test('contact email configuration uses a fixed recipient and shared SMTP transport', () => {
+  const config = getContactEmailConfig({
+    ...smtpEnvironment,
+    CONTACT_EMAIL: 'laurablessed244@gmail.com'
+  });
+
+  assert.equal(config.to, 'laurablessed244@gmail.com');
+  assert.equal(config.from, smtpEnvironment.SMTP_FROM);
+  assert.deepEqual(config.smtp, getPasswordResetEmailConfig(smtpEnvironment).smtp);
+  assert.throws(
+    () => getContactEmailConfig(smtpEnvironment),
+    (error) => error.code === 'EMAIL_NOT_CONFIGURED'
+  );
+});
+
+test('contact email uses the store inbox and the customer address only as reply-to', async () => {
+  const createTransport = nodemailer.createTransport;
+  let sentMessage;
+  nodemailer.createTransport = () => ({
+    sendMail: async (message) => {
+      sentMessage = message;
+    }
+  });
+
+  try {
+    await sendContactEmail(
+      { from: 'Store <store@example.com>', to: 'support@example.com', smtp: {} },
+      { fullName: 'Customer Name', email: 'customer@example.com', message: 'A question about a product.' }
+    );
+  } finally {
+    nodemailer.createTransport = createTransport;
+  }
+
+  assert.equal(sentMessage.to, 'support@example.com');
+  assert.equal(sentMessage.replyTo, 'customer@example.com');
+  assert.equal(sentMessage.subject, 'New message from the store contact form');
+  assert.match(sentMessage.text, /Customer Name/);
+  assert.match(sentMessage.text, /A question about a product\./);
 });

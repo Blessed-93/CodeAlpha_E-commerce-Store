@@ -32,7 +32,16 @@ const passwordResetCompletionLimiter = rateLimit({
   message: { error: 'Too many password reset attempts. Please try again later.' }
 });
 
+const contactLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Too many contact messages. Please try again later.' }
+});
+
 module.exports = {
+  contactLimiter,
   loginLimiter,
   passwordResetCompletionLimiter,
   passwordResetRequestLimiter,

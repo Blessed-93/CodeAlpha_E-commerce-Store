@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/vendor/bootstrap-icons/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="/css/styles.css">
     <script type="module" src="/js/home.js"></script>
+    <script type="module" src="/js/contact.js"></script>
   </head>
   <body>
     <div id="site-header"></div>
@@ -79,12 +80,34 @@
       </section>
 
       <section id="contact" class="contact-strip" aria-labelledby="contact-heading">
-        <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-          <div>
-            <p class="eyebrow mb-2">Here to help</p>
-            <h2 id="contact-heading">Have a question about a product?</h2>
+        <div class="container">
+          <div class="row g-5 align-items-start">
+            <div class="col-lg-5">
+              <p class="eyebrow mb-2">Here to help</p>
+              <h2 id="contact-heading">Have a question?</h2>
+              <p class="contact-copy">Send us a note and we’ll get back to you. You can also email us directly at
+                <a href="mailto:laurablessed244@gmail.com">laurablessed244@gmail.com</a>.
+              </p>
+            </div>
+            <div class="col-lg-7">
+              <form id="contact-form" class="auth-form">
+                <p id="contact-status" class="alert d-none mb-0" role="status" aria-live="polite"></p>
+                <div>
+                  <label class="form-label" for="contact-name">Your name</label>
+                  <input class="form-control" id="contact-name" name="fullName" type="text" autocomplete="name" required maxlength="120">
+                </div>
+                <div>
+                  <label class="form-label" for="contact-email">Email address</label>
+                  <input class="form-control" id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254">
+                </div>
+                <div>
+                  <label class="form-label" for="contact-message">Message</label>
+                  <textarea class="form-control" id="contact-message" name="message" rows="5" required minlength="10" maxlength="4000"></textarea>
+                </div>
+                <button id="contact-submit" class="btn btn-brand" type="submit">Send message</button>
+              </form>
+            </div>
           </div>
-          <a class="btn btn-outline-brand" href="/shop.html">Browse the collection <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a>
         </div>
       </section>
     </main>

@@ -1,12 +1,12 @@
 const nodemailer = require('nodemailer');
 
 function configurationError() {
-  const error = new Error('SMTP password-reset email settings are missing or invalid.');
+  const error = new Error('SMTP email settings are missing or invalid.');
   error.code = 'EMAIL_NOT_CONFIGURED';
   return error;
 }
 
-function getPasswordResetEmailConfig(env = process.env) {
+function getSmtpConfig(env) {
   const host = env.SMTP_HOST?.trim();
   const from = env.SMTP_FROM?.trim();
   const port = Number(env.SMTP_PORT);
@@ -29,6 +29,20 @@ function getPasswordResetEmailConfig(env = process.env) {
     throw configurationError();
   }
 
+  return {
+    from,
+    smtp: {
+      host,
+      port,
+      secure: secureValue === 'true',
+      requireTLS: secureValue !== 'true',
+      ...(hasUsername ? { auth: { user: username, pass: password } } : {})
+    }
+  };
+}
+
+function getPasswordResetEmailConfig(env = process.env) {
+  const smtpConfig = getSmtpConfig(env);
   let baseUrl;
   try {
     baseUrl = new URL(env.APP_BASE_URL);
@@ -46,16 +60,18 @@ function getPasswordResetEmailConfig(env = process.env) {
   }
 
   return {
+    ...smtpConfig,
     appBaseUrl: baseUrl,
-    from,
-    smtp: {
-      host,
-      port,
-      secure: secureValue === 'true',
-      requireTLS: secureValue !== 'true',
-      ...(hasUsername ? { auth: { user: username, pass: password } } : {})
-    }
   };
+}
+
+function getContactEmailConfig(env = process.env) {
+  const to = env.CONTACT_EMAIL?.trim();
+  if (!to) {
+    throw configurationError();
+  }
+
+  return { ...getSmtpConfig(env), to };
 }
 
 async function sendPasswordResetEmail(config, email, token) {
@@ -77,4 +93,20 @@ async function sendPasswordResetEmail(config, email, token) {
   });
 }
 
-module.exports = { getPasswordResetEmailConfig, sendPasswordResetEmail };
+async function sendContactEmail(config, { fullName, email, message }) {
+  const transporter = nodemailer.createTransport(config.smtp);
+  await transporter.sendMail({
+    from: config.from,
+    to: config.to,
+    replyTo: email,
+    subject: 'New message from the store contact form',
+    text: [`Name: ${fullName}`, `Email: ${email}`, '', message].join('\n')
+  });
+}
+
+module.exports = {
+  getContactEmailConfig,
+  getPasswordResetEmailConfig,
+  sendContactEmail,
+  sendPasswordResetEmail
+};

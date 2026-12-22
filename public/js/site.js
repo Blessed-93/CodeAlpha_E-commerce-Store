@@ -133,7 +133,7 @@ function renderFooter() {
             <h2 class="footer-heading">Your order</h2>
             <div class="footer-links">
               <a href="/cart.html">Shopping cart</a>
-              <a href="/#contact">Contact</a>
+              <a href="mailto:laurablessed244@gmail.com">Email us</a>
             </div>
           </div>
         </div>
