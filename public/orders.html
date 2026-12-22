@@ -22,11 +22,33 @@
         </div>
         <p id="orders-error" class="alert alert-danger d-none" role="alert"></p>
         <div id="orders-content" class="d-none">
+          <div id="orders-filters" class="order-history-filters d-none">
+            <div>
+              <label class="form-label" for="order-search">Search order reference</label>
+              <input id="order-search" class="form-control" type="search" placeholder="e.g. FF-1234">
+            </div>
+            <div>
+              <label class="form-label" for="order-status-filter">Filter by status</label>
+              <select id="order-status-filter" class="form-select">
+                <option value="">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="processing">Processing</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
           <div id="orders-empty" class="empty-state d-none">
             <i class="bi bi-bag" aria-hidden="true"></i>
             <h2>No orders yet.</h2>
             <p>Your orders will appear here after checkout.</p>
             <a class="btn btn-brand" href="/shop.html">Explore the shop</a>
+          </div>
+          <div id="orders-no-results" class="empty-state d-none">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <h2>No matching orders.</h2>
+            <p>Try a different order reference or status.</p>
+            <button id="clear-order-filters" class="btn btn-outline-brand" type="button">Clear filters</button>
           </div>
           <div id="orders-list" class="history-list"></div>
         </div>

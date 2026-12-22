@@ -1019,6 +1019,14 @@ a {
   max-width: 52rem;
 }
 
+.order-history-filters {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1.5fr) minmax(12rem, 1fr);
+  margin: 0 auto 1.5rem;
+  max-width: 52rem;
+}
+
 .history-card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1279,6 +1287,12 @@ a {
 
   .order-item-row > strong {
     grid-column: 2;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .order-history-filters {
+    grid-template-columns: 1fr;
   }
 }
 

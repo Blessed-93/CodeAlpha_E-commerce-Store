@@ -5,7 +5,14 @@ import { formatPrice } from './catalog.js';
 const ordersContent = document.querySelector('#orders-content');
 const ordersList = document.querySelector('#orders-list');
 const ordersEmpty = document.querySelector('#orders-empty');
+const ordersNoResults = document.querySelector('#orders-no-results');
+const ordersFilters = document.querySelector('#orders-filters');
 const ordersError = document.querySelector('#orders-error');
+const orderSearch = document.querySelector('#order-search');
+const orderStatusFilter = document.querySelector('#order-status-filter');
+const clearOrderFilters = document.querySelector('#clear-order-filters');
+
+let orders = [];
 
 function createOrderCard(order) {
   const item = document.createElement('article');
@@ -39,6 +46,21 @@ function createOrderCard(order) {
   return item;
 }
 
+function renderOrders() {
+  const query = orderSearch.value.trim().toLocaleLowerCase();
+  const status = orderStatusFilter.value;
+  const visibleOrders = orders.filter((order) => {
+    const matchesReference = order.orderReference.toLocaleLowerCase().includes(query);
+    return matchesReference && (!status || order.orderStatus === status);
+  });
+
+  ordersList.replaceChildren(...visibleOrders.map(createOrderCard));
+  ordersEmpty.classList.toggle('d-none', orders.length > 0);
+  ordersFilters.classList.toggle('d-none', orders.length === 0);
+  ordersNoResults.classList.toggle('d-none', orders.length === 0 || visibleOrders.length > 0);
+  ordersList.classList.toggle('d-none', visibleOrders.length === 0);
+}
+
 async function loadOrders() {
   const user = await requireUser();
   if (!user) {
@@ -46,11 +68,18 @@ async function loadOrders() {
   }
 
   const result = await apiRequest('/api/account/orders');
+  orders = result.orders;
   ordersContent.classList.remove('d-none');
-  ordersEmpty.classList.toggle('d-none', result.orders.length > 0);
-  ordersList.classList.toggle('d-none', result.orders.length === 0);
-  ordersList.replaceChildren(...result.orders.map(createOrderCard));
+  renderOrders();
 }
+
+orderSearch.addEventListener('input', renderOrders);
+orderStatusFilter.addEventListener('change', renderOrders);
+clearOrderFilters.addEventListener('click', () => {
+  orderSearch.value = '';
+  orderStatusFilter.value = '';
+  renderOrders();
+});
 
 loadOrders().catch((error) => {
   if (error instanceof ApiError && error.status === 401) {
