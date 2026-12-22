@@ -8,12 +8,19 @@ const categoryRoutes = require('./routes/category-routes');
 const orderRoutes = require('./routes/order-routes');
 const productRoutes = require('./routes/product-routes');
 const sessionMiddleware = require('./config/session');
+const requirePageAuth = require('./middleware/require-page-auth');
 const { apiNotFound, errorHandler } = require('./middleware/error-handler');
 
 const app = express();
 const { csrfSynchronisedProtection, generateToken } = csrfSync();
 const csrfProtection = csrfSynchronisedProtection;
 const isProduction = process.env.NODE_ENV === 'production';
+const protectedPages = new Set([
+  '/account.html',
+  '/checkout.html',
+  '/orders.html',
+  '/order.html'
+]);
 
 function preventCaching(req, res, next) {
   res.set('Cache-Control', 'no-store');
@@ -43,7 +50,10 @@ for (const page of [
   if (page === '/reset-password.html') {
     headers['Referrer-Policy'] = 'no-referrer';
   }
-  app.get(page, (req, res, next) => {
+  const middleware = protectedPages.has(page)
+    ? [sessionMiddleware, requirePageAuth]
+    : [];
+  app.get(page, ...middleware, (req, res, next) => {
     res.sendFile(
       path.join(__dirname, '..', 'public', page.slice(1)),
       { cacheControl: false, headers },
