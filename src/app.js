@@ -2,6 +2,7 @@ const path = require('node:path');
 const express = require('express');
 const helmet = require('helmet');
 const { csrfSync } = require('csrf-sync');
+const adminOrderRoutes = require('./routes/admin-order-routes');
 const adminProductRoutes = require('./routes/admin-product-routes');
 const accountRoutes = require('./routes/account-routes');
 const authRoutes = require('./routes/auth-routes');
@@ -83,6 +84,7 @@ app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/contact', preventCaching, sessionMiddleware, csrfProtection, contactRoutes);
 app.use('/api/admin', preventCaching, sessionMiddleware, csrfProtection, adminProductRoutes);
+app.use('/api/admin', preventCaching, sessionMiddleware, csrfProtection, adminOrderRoutes);
 
 app.use('/api/auth', preventCaching, sessionMiddleware);
 app.get('/api/auth/csrf-token', (req, res) => {

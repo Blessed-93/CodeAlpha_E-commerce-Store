@@ -10,8 +10,18 @@ const searchInput = document.querySelector('#inventory-search');
 const inventoryRows = document.querySelector('#inventory-rows');
 const inventoryEmpty = document.querySelector('#inventory-empty');
 const statusMessage = document.querySelector('#admin-status');
+const orderRows = document.querySelector('#admin-order-rows');
+const ordersEmpty = document.querySelector('#orders-empty');
+const orderStatusFilter = document.querySelector('#order-status-filter');
+const orderDetailModal = new window.bootstrap.Modal('#order-detail-modal');
+const orderDetailTitle = document.querySelector('#order-detail-title');
+const orderDetailContent = document.querySelector('#order-detail-content');
+const orderNextStatus = document.querySelector('#order-next-status');
+const saveOrderStatus = document.querySelector('#save-order-status');
 
 let products = [];
+let orders = [];
+let selectedOrder;
 
 function showStatus(message, isError = false) {
   statusMessage.textContent = message;
@@ -109,10 +119,147 @@ function renderMetrics() {
     .toLocaleString();
 }
 
+function formatOrderDate(date) {
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short'
+  }).format(new Date(date));
+}
+
+function makeOrderRow(order) {
+  const row = document.createElement('tr');
+
+  const referenceCell = document.createElement('th');
+  referenceCell.scope = 'row';
+  referenceCell.textContent = order.orderReference;
+
+  const customerCell = document.createElement('td');
+  const customer = document.createElement('div');
+  customer.className = 'inventory-product-name';
+  const customerName = document.createElement('strong');
+  customerName.textContent = order.customerName;
+  const customerEmail = document.createElement('span');
+  customerEmail.textContent = order.email;
+  customer.append(customerName, customerEmail);
+  customerCell.append(customer);
+
+  const totalCell = document.createElement('td');
+  totalCell.textContent = formatPrice(Number(order.totalAmount));
+
+  const statusCell = document.createElement('td');
+  const statusBadge = document.createElement('span');
+  statusBadge.className = `stock-badge order-status-${order.orderStatus}`;
+  statusBadge.textContent = order.orderStatus;
+  statusCell.append(statusBadge);
+
+  const dateCell = document.createElement('td');
+  dateCell.textContent = formatOrderDate(order.createdAt);
+
+  const actionCell = document.createElement('td');
+  const detailsButton = document.createElement('button');
+  detailsButton.type = 'button';
+  detailsButton.className = 'btn btn-sm btn-outline-brand';
+  detailsButton.textContent = 'View';
+  detailsButton.setAttribute('aria-label', `View order ${order.orderReference}`);
+  detailsButton.addEventListener('click', () => openOrderDetails(order.orderReference));
+  actionCell.append(detailsButton);
+
+  row.append(referenceCell, customerCell, totalCell, statusCell, dateCell, actionCell);
+  return row;
+}
+
+function renderOrders() {
+  const status = orderStatusFilter.value;
+  const visibleOrders = orders.filter((order) => !status || order.orderStatus === status);
+  orderRows.replaceChildren(...visibleOrders.map(makeOrderRow));
+  ordersEmpty.classList.toggle('d-none', visibleOrders.length > 0);
+}
+
+function appendDetail(details, label, value) {
+  const term = document.createElement('dt');
+  term.className = 'col-sm-4';
+  term.textContent = label;
+  const description = document.createElement('dd');
+  description.className = 'col-sm-8';
+  description.textContent = value || '—';
+  details.append(term, description);
+}
+
+function renderOrderDetails(order) {
+  selectedOrder = order;
+  orderDetailTitle.textContent = `Order ${order.orderReference}`;
+  orderDetailContent.replaceChildren();
+
+  const details = document.createElement('dl');
+  details.className = 'row order-detail-list';
+  appendDetail(details, 'Customer', order.customerName);
+  appendDetail(details, 'Email', order.email);
+  appendDetail(details, 'Phone', order.phone);
+  appendDetail(details, 'Delivery address', order.deliveryAddress);
+  appendDetail(details, 'Order status', order.orderStatus);
+  appendDetail(details, 'Payment status', order.paymentStatus);
+  appendDetail(details, 'Order total', formatPrice(Number(order.totalAmount)));
+  appendDetail(details, 'Notes', order.notes);
+
+  const itemsHeading = document.createElement('h3');
+  itemsHeading.className = 'h6 mt-3';
+  itemsHeading.textContent = 'Items';
+  const items = document.createElement('div');
+  items.className = 'order-detail-items';
+  order.items.forEach((item) => {
+    const line = document.createElement('div');
+    line.className = 'order-detail-item';
+    const description = document.createElement('span');
+    description.textContent = `${item.name} · ${item.quantity} × ${formatPrice(Number(item.unitPrice))}`;
+    const subtotal = document.createElement('strong');
+    subtotal.textContent = formatPrice(Number(item.subtotal));
+    line.append(description, subtotal);
+    items.append(line);
+  });
+  orderDetailContent.append(details, itemsHeading, items);
+
+  const transitions = {
+    pending: ['processing', 'cancelled'],
+    processing: ['completed', 'cancelled'],
+    completed: [],
+    cancelled: []
+  };
+  const choices = [order.orderStatus, ...transitions[order.orderStatus]];
+  orderNextStatus.replaceChildren(...choices.map((status) => {
+    const option = document.createElement('option');
+    option.value = status;
+    option.textContent = status[0].toUpperCase() + status.slice(1);
+    return option;
+  }));
+  saveOrderStatus.disabled = transitions[order.orderStatus].length === 0;
+  saveOrderStatus.textContent = order.orderStatus === 'cancelled'
+    || order.orderStatus === 'completed'
+    ? 'No further changes'
+    : 'Save status';
+}
+
+async function openOrderDetails(reference) {
+  clearStatus();
+  try {
+    const order = await apiRequest(`/api/admin/orders/${encodeURIComponent(reference)}`, {
+      cache: 'no-store'
+    });
+    renderOrderDetails(order);
+    orderDetailModal.show();
+  } catch (error) {
+    showStatus(error.message, true);
+  }
+}
+
 async function loadProducts() {
   products = await apiRequest('/api/admin/products', { cache: 'no-store' });
   renderMetrics();
   renderProducts();
+}
+
+async function loadOrders() {
+  orders = await apiRequest('/api/admin/orders', { cache: 'no-store' });
+  renderOrders();
 }
 
 form.addEventListener('submit', async (event) => {
@@ -151,7 +298,40 @@ resetButton.addEventListener('click', () => {
   clearStatus();
 });
 searchInput.addEventListener('input', renderProducts);
+orderStatusFilter.addEventListener('change', renderOrders);
 
-loadProducts().catch((error) => {
+saveOrderStatus.addEventListener('click', async () => {
+  if (!selectedOrder || orderNextStatus.value === selectedOrder.orderStatus) {
+    return;
+  }
+  if (
+    orderNextStatus.value === 'cancelled'
+    && !window.confirm('Cancel this order and return its items to available stock?')
+  ) {
+    return;
+  }
+
+  saveOrderStatus.disabled = true;
+  try {
+    const result = await apiRequest(
+      `/api/admin/orders/${encodeURIComponent(selectedOrder.orderReference)}/status`,
+      { method: 'PATCH', body: { status: orderNextStatus.value } }
+    );
+    await loadOrders();
+    const refreshedOrder = await apiRequest(
+      `/api/admin/orders/${encodeURIComponent(selectedOrder.orderReference)}`,
+      { cache: 'no-store' }
+    );
+    renderOrderDetails(refreshedOrder);
+    showStatus(`Order ${result.orderReference} is now ${result.orderStatus}.`);
+  } catch (error) {
+    showStatus(error.message, true);
+  } finally {
+    saveOrderStatus.disabled = !selectedOrder
+      || !['pending', 'processing'].includes(selectedOrder.orderStatus);
+  }
+});
+
+Promise.all([loadProducts(), loadOrders()]).catch((error) => {
   showStatus(error.message, true);
 });

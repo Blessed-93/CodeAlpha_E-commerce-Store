@@ -117,8 +117,64 @@
             </div>
           </section>
         </div>
+
+        <section class="orders-section" aria-labelledby="admin-orders-heading">
+          <div class="inventory-card">
+            <div class="inventory-heading">
+              <div>
+                <p class="eyebrow mb-1">Fulfillment</p>
+                <h2 id="admin-orders-heading">Recent orders</h2>
+              </div>
+              <label class="visually-hidden" for="order-status-filter">Filter orders by status</label>
+              <select id="order-status-filter" class="form-select inventory-search">
+                <option value="">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="processing">Processing</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div class="table-responsive">
+              <table class="table inventory-table orders-table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col">Order</th>
+                    <th scope="col">Customer</th>
+                    <th scope="col">Total</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Placed</th>
+                    <th scope="col">Details</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-order-rows"></tbody>
+              </table>
+              <p id="orders-empty" class="empty-state d-none mb-0">No orders match this status.</p>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
+    <div id="order-detail-modal" class="modal fade" tabindex="-1" aria-labelledby="order-detail-title" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <p class="eyebrow mb-1">Order workspace</p>
+              <h2 id="order-detail-title" class="modal-title fs-5">Order details</h2>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div id="order-detail-content" class="modal-body"></div>
+          <div class="modal-footer order-status-actions">
+            <div class="order-status-control">
+              <label class="form-label mb-1" for="order-next-status">Update status</label>
+              <select id="order-next-status" class="form-select"></select>
+            </div>
+            <button id="save-order-status" class="btn btn-brand" type="button">Save status</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <div id="site-footer"></div>
     <div id="store-toast" class="store-toast" role="status" aria-live="polite" aria-atomic="true"></div>
     <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>

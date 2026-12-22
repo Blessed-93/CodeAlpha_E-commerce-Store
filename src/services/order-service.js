@@ -154,13 +154,15 @@ async function createOrder({ userId, customer, items }) {
   }
 }
 
-async function getOrderForUser(reference, userId) {
+async function getOrder(reference, userId) {
+  const ownershipFilter = userId === undefined ? '' : ' AND user_id = $2';
+  const values = userId === undefined ? [reference] : [reference, userId];
   const orderResult = await pool.query(
     `SELECT id::text, order_reference, customer_name, email, phone, delivery_address,
             notes, total_amount::text, order_status, payment_status, created_at
      FROM orders
-     WHERE order_reference = $1 AND user_id = $2`,
-    [reference, userId]
+     WHERE order_reference = $1${ownershipFilter}`,
+    values
   );
 
   if (orderResult.rowCount === 0) {
@@ -200,4 +202,12 @@ async function getOrderForUser(reference, userId) {
   };
 }
 
-module.exports = { createOrder, getOrderForUser };
+function getOrderForUser(reference, userId) {
+  return getOrder(reference, userId);
+}
+
+function getOrderForAdmin(reference) {
+  return getOrder(reference);
+}
+
+module.exports = { createOrder, getOrderForAdmin, getOrderForUser };

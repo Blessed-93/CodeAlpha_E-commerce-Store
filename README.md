@@ -43,6 +43,8 @@ pending and does not collect payment.
 - `GET /api/account/orders` returns the signed-in customer's order history.
 - `GET /api/admin/products`, `POST /api/admin/products`, and
   `PUT /api/admin/products/:id` manage the catalog for administrators.
+- `GET /api/admin/orders`, `GET /api/admin/orders/:reference`, and
+  `PATCH /api/admin/orders/:reference/status` manage orders for administrators.
 
 Order and account endpoints require an authenticated session. Mutating
 authentication, account, and order requests require a CSRF token obtained from
@@ -81,7 +83,9 @@ npm run admin:grant -- admin@example.com
 
 The command only updates an existing account; public registration never grants
 admin access. Administrators can add products and edit product details, pricing,
-and stock from `/admin.html`. Product images must use HTTPS on
+stock, and order fulfillment status from `/admin.html`. Cancelling a pending
+or processing order restores its stock in the same transaction; paid orders
+cannot be cancelled through this interface. Product images must use HTTPS on
 `images.unsplash.com`; products referenced by past orders cannot be deleted.
 
 ## Planned project structure

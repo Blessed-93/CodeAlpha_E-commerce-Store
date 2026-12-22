@@ -496,6 +496,97 @@ a {
   color: #8c3730;
 }
 
+.orders-section {
+  margin-top: 2rem;
+}
+
+.orders-table {
+  min-width: 50rem;
+}
+
+.inventory-product-name {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 10rem;
+}
+
+.inventory-product-name strong {
+  font-size: 0.86rem;
+}
+
+.inventory-product-name span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.order-status-pending {
+  background: #fbf1dc;
+  color: #79550a;
+}
+
+.order-status-processing {
+  background: #e8eff7;
+  color: #315777;
+}
+
+.order-status-completed {
+  background: #edf3ee;
+  color: #355a42;
+}
+
+.order-status-cancelled {
+  background: #f8e9e7;
+  color: #8c3730;
+}
+
+.order-detail-list dd {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.order-detail-items {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.order-detail-item {
+  align-items: start;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding-bottom: 0.75rem;
+}
+
+.order-status-actions {
+  align-items: end;
+}
+
+.order-status-control {
+  margin-right: auto;
+  min-width: 12rem;
+}
+
+@media (max-width: 575.98px) {
+  .admin-metrics {
+    gap: 0.65rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-metric {
+    padding: 0.85rem;
+  }
+
+  .inventory-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .inventory-search {
+    max-width: none;
+  }
+}
+
 .site-footer {
   background: var(--ink);
   color: white;
