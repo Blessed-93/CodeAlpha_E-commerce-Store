@@ -44,6 +44,13 @@
                   <span>Order status</span><strong id="order-status" class="status-pill"></strong>
                   <span>Payment status</span><strong id="payment-status" class="status-pill"></strong>
                 </div>
+                <section class="order-progress-panel" aria-labelledby="order-progress-heading">
+                  <h3 id="order-progress-heading" class="h6">Fulfillment progress</h3>
+                  <ol id="order-progress" class="order-progress" aria-label="Fulfillment progress"></ol>
+                  <p id="order-cancelled-message" class="alert alert-secondary d-none mb-0" role="status">
+                    This order was cancelled and will not be fulfilled.
+                  </p>
+                </section>
                 <div id="order-customer" class="order-customer-details"></div>
               </section>
             </div>

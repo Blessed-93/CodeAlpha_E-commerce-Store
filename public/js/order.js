@@ -5,9 +5,17 @@ import { formatPrice } from './catalog.js';
 const orderContent = document.querySelector('#order-content');
 const orderError = document.querySelector('#order-error');
 const orderConfirmation = document.querySelector('#order-confirmation');
+const orderProgress = document.querySelector('#order-progress');
+const orderCancelledMessage = document.querySelector('#order-cancelled-message');
 const searchParams = new URLSearchParams(window.location.search);
 const reference = searchParams.get('reference');
 const isNewOrder = searchParams.get('placed') === '1';
+
+const fulfillmentSteps = [
+  { status: 'pending', label: 'Order received' },
+  { status: 'processing', label: 'Being prepared' },
+  { status: 'completed', label: 'Fulfilled' }
+];
 
 function addDetailRow(container, label, value) {
   const row = document.createElement('div');
@@ -39,6 +47,41 @@ function createOrderItem(item) {
   return row;
 }
 
+function renderOrderProgress(status) {
+  if (status === 'cancelled') {
+    orderProgress.classList.add('d-none');
+    orderCancelledMessage.classList.remove('d-none');
+    return;
+  }
+
+  const currentStep = fulfillmentSteps.findIndex((step) => step.status === status);
+  if (currentStep === -1) {
+    throw new Error('The order has an unsupported fulfillment status.');
+  }
+
+  orderProgress.replaceChildren(...fulfillmentSteps.map((step, index) => {
+    const item = document.createElement('li');
+    item.className = 'order-progress-step';
+    if (index < currentStep) {
+      item.classList.add('is-complete');
+    } else if (index === currentStep) {
+      item.classList.add('is-current');
+      item.setAttribute('aria-current', 'step');
+    }
+
+    const marker = document.createElement('span');
+    marker.className = 'order-progress-marker';
+    marker.textContent = String(index + 1);
+    marker.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.textContent = step.label;
+    item.append(marker, label);
+    return item;
+  }));
+  orderProgress.classList.remove('d-none');
+  orderCancelledMessage.classList.add('d-none');
+}
+
 async function loadOrder() {
   const user = await requireUser();
   if (!user) {
@@ -52,6 +95,7 @@ async function loadOrder() {
   document.querySelector('#order-reference').textContent = order.orderReference;
   document.querySelector('#order-status').textContent = order.orderStatus;
   document.querySelector('#payment-status').textContent = order.paymentStatus;
+  renderOrderProgress(order.orderStatus);
   document.querySelector('#order-items').replaceChildren(...order.items.map(createOrderItem));
   addDetailRow(document.querySelector('#order-customer'), 'Name', order.customerName);
   addDetailRow(document.querySelector('#order-customer'), 'Email', order.email);

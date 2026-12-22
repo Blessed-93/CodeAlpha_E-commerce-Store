@@ -57,7 +57,7 @@ Checkout redirects guests to sign in and preserves the local-storage cart.
 Account, checkout, order-history, and order-detail pages redirect guests to
 sign in before serving page content, preserving the requested destination.
 After a successful order, the cart is cleared and the customer is shown the
-owner-verified order details and pending payment status.
+owner-verified order details, fulfillment progress, and pending payment status.
 
 Password-reset and contact-form email delivery are disabled until SMTP is
 configured in `.env`. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and

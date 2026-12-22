@@ -1117,6 +1117,75 @@ a {
   font-size: 0.88rem;
 }
 
+.order-progress-panel {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+}
+
+.order-progress-panel h3 {
+  margin-bottom: 1rem;
+}
+
+.order-progress {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.order-progress-step {
+  color: var(--muted);
+  flex: 1;
+  font-size: 0.82rem;
+  min-width: 0;
+  position: relative;
+  text-align: center;
+}
+
+.order-progress-step:not(:last-child)::after {
+  background: var(--line);
+  content: "";
+  height: 2px;
+  left: 50%;
+  position: absolute;
+  right: -50%;
+  top: 0.7rem;
+}
+
+.order-progress-step.is-complete:not(:last-child)::after {
+  background: var(--sage-dark);
+}
+
+.order-progress-marker {
+  align-items: center;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  color: var(--muted);
+  display: flex;
+  font-size: 0.7rem;
+  font-weight: 700;
+  height: 1.4rem;
+  justify-content: center;
+  margin: 0 auto 0.45rem;
+  position: relative;
+  width: 1.4rem;
+  z-index: 1;
+}
+
+.order-progress-step.is-complete .order-progress-marker,
+.order-progress-step.is-current .order-progress-marker {
+  background: var(--sage-dark);
+  border-color: var(--sage-dark);
+  color: white;
+}
+
+.order-progress-step.is-current {
+  color: var(--ink);
+  font-weight: 700;
+}
+
 .order-customer-details {
   border-top: 1px solid var(--line);
   padding-top: 0.5rem;
