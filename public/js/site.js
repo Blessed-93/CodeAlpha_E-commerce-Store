@@ -151,8 +151,10 @@ function renderHeader() {
             </button>
           </div>
         </div>
-        <div class="collapse navbar-collapse" id="primary-navigation">
-          <div class="header-secondary">
+      </div>
+      <div class="collapse navbar-collapse" id="primary-navigation">
+        <div class="header-secondary">
+          <div class="header-secondary-inner">
             <ul class="navbar-nav header-utility-links" id="primary-navigation-items"></ul>
             <nav class="category-nav" aria-label="Shop by category">
               <a class="category-nav-link" data-nav="shop" href="/shop.html">Shop all</a>
