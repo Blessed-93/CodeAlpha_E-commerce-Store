@@ -1,4 +1,4 @@
-# E-Commerce Store
+# Tenda E-commerce Store
 
 A step-by-step full-stack store using HTML, CSS, Bootstrap, vanilla JavaScript,
 Node.js, Express, and PostgreSQL.

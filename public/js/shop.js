@@ -50,10 +50,12 @@ Promise.all([loadProducts(), apiRequest('/api/categories')])
       categoryFilter.append(option);
     });
 
-    const requestedCategory = new URLSearchParams(window.location.search).get('category');
+    const searchParams = new URLSearchParams(window.location.search);
+    const requestedCategory = searchParams.get('category');
     if (categories.includes(requestedCategory)) {
       categoryFilter.value = requestedCategory;
     }
+    searchInput.value = (searchParams.get('q') || '').slice(0, 120);
     renderProducts();
   })
   .catch((error) => {

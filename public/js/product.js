@@ -18,7 +18,7 @@ if (!Number.isSafeInteger(productId) || productId < 1) {
 } else {
   loadProduct(productId)
     .then((product) => {
-      document.title = `${product.name} — Form & Field`;
+      document.title = `${product.name} — Tenda`;
       breadcrumb.textContent = product.name;
 
       const row = document.createElement('div');

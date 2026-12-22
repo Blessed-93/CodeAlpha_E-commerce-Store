@@ -15,7 +15,7 @@ const smtpEnvironment = {
   SMTP_SECURE: 'false',
   SMTP_USER: 'mailer',
   SMTP_PASSWORD: 'secret',
-  SMTP_FROM: 'Form & Field <orders@example>'
+  SMTP_FROM: 'Tenda <orders@example>'
 };
 
 test('SMTP settings produce a TLS-enabled authenticated transport config', () => {

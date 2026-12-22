@@ -82,9 +82,9 @@ async function sendPasswordResetEmail(config, email, token) {
   await transporter.sendMail({
     from: config.from,
     to: email,
-    subject: 'Reset your Form & Field password',
+    subject: 'Reset your Tenda password',
     text: [
-      'We received a request to reset the password for your Form & Field account.',
+      'We received a request to reset the password for your Tenda account.',
       '',
       `Use this one-time link within 30 minutes: ${resetUrl.toString()}`,
       '',
