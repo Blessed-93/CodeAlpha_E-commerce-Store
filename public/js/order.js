@@ -7,6 +7,7 @@ const orderError = document.querySelector('#order-error');
 const orderConfirmation = document.querySelector('#order-confirmation');
 const orderProgress = document.querySelector('#order-progress');
 const orderCancelledMessage = document.querySelector('#order-cancelled-message');
+const cancelOrderButton = document.querySelector('#order-cancel');
 const searchParams = new URLSearchParams(window.location.search);
 const reference = searchParams.get('reference');
 const isNewOrder = searchParams.get('placed') === '1';
@@ -96,6 +97,7 @@ async function loadOrder() {
   document.querySelector('#order-status').textContent = order.orderStatus;
   document.querySelector('#payment-status').textContent = order.paymentStatus;
   renderOrderProgress(order.orderStatus);
+  cancelOrderButton.classList.toggle('d-none', order.orderStatus !== 'pending');
   document.querySelector('#order-items').replaceChildren(...order.items.map(createOrderItem));
   addDetailRow(document.querySelector('#order-customer'), 'Name', order.customerName);
   addDetailRow(document.querySelector('#order-customer'), 'Email', order.email);
@@ -107,6 +109,35 @@ async function loadOrder() {
     orderConfirmation.classList.remove('d-none');
   }
 }
+
+async function cancelOrder() {
+  if (!window.confirm('Cancel this pending order? Its items will be returned to stock.')) {
+    return;
+  }
+
+  cancelOrderButton.disabled = true;
+  orderError.classList.add('d-none');
+  try {
+    const result = await apiRequest(
+      `/api/account/orders/${encodeURIComponent(reference)}/cancel`,
+      { method: 'PATCH' }
+    );
+    document.querySelector('#order-status').textContent = result.orderStatus;
+    renderOrderProgress(result.orderStatus);
+    cancelOrderButton.classList.add('d-none');
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      redirectToLogin();
+      return;
+    }
+    orderError.textContent = error.message;
+    orderError.classList.remove('d-none');
+  } finally {
+    cancelOrderButton.disabled = false;
+  }
+}
+
+cancelOrderButton.addEventListener('click', cancelOrder);
 
 loadOrder().catch((error) => {
   if (error instanceof ApiError && error.status === 401) {

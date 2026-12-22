@@ -1,4 +1,5 @@
 const HttpError = require('../errors/http-error');
+const { cancelOrderForUser } = require('../services/order-status-service');
 const {
   changeUserPassword,
   getUserById,
@@ -46,4 +47,9 @@ async function getOrderHistory(req, res) {
   res.json({ orders });
 }
 
-module.exports = { getOrderHistory, getProfile, updatePassword, updateProfile };
+async function cancelOrder(req, res) {
+  const result = await cancelOrderForUser(req.params.reference, req.authenticatedUserId);
+  res.json(result);
+}
+
+module.exports = { cancelOrder, getOrderHistory, getProfile, updatePassword, updateProfile };

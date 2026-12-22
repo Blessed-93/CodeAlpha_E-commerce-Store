@@ -1,6 +1,7 @@
 const express = require('express');
-const { body } = require('express-validator');
+const { body, param } = require('express-validator');
 const {
+  cancelOrder,
   getOrderHistory,
   getProfile,
   updatePassword,
@@ -15,6 +16,12 @@ const router = express.Router();
 router.use(requireAuth);
 router.get('/', getProfile);
 router.get('/orders', getOrderHistory);
+router.patch(
+  '/orders/:reference/cancel',
+  param('reference').matches(/^FF-[A-F0-9]{24}$/i).withMessage('Invalid order reference.'),
+  validateRequest,
+  cancelOrder
+);
 router.patch(
   '/',
   body('fullName')

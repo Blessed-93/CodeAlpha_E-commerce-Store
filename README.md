@@ -47,6 +47,8 @@ pending and does not collect payment.
 - `GET /api/account` and `PATCH /api/account` read and update profile details.
 - `PATCH /api/account/password` changes the password.
 - `GET /api/account/orders` returns the signed-in customer's order history.
+- `PATCH /api/account/orders/:reference/cancel` cancels the customer's own
+  pending, unpaid order and restores its items to stock.
 - `GET /api/admin/products`, `POST /api/admin/products`,
   `PUT /api/admin/products/:id`, and `DELETE /api/admin/products/:id` manage
   the catalog for administrators.
