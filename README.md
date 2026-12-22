@@ -34,7 +34,8 @@ pending and does not collect payment.
 - `GET /api/products/:id/reviews` returns verified customer reviews.
 - `POST /api/products/:id/reviews` lets an authenticated customer who ordered the
   product in a completed order submit one rating and review.
-- `GET /api/categories` returns available categories.
+- `GET /api/categories` returns store categories, including categories with no
+  products yet.
 - `POST /api/contact` sends a validated contact message to the configured store email.
 - `POST /api/orders` creates an order in a stock-safe database transaction.
 - `GET /api/orders/:reference` returns an order only to its owner.

@@ -1,6 +1,21 @@
 const pool = require('../config/database');
 const HttpError = require('../errors/http-error');
 
+const STORE_CATEGORIES = [
+  'Accessories',
+  'Appliances',
+  'Baby Products',
+  'Computers',
+  'Fashion',
+  'Gaming',
+  'Health & Beauty',
+  'Home',
+  'Kitchen',
+  'Phones & Tablets',
+  'Sports & Outdoors',
+  'Technology'
+];
+
 function serializeProduct(row) {
   const id = Number(row.id);
   const price = Number(row.price);
@@ -64,9 +79,13 @@ async function getProduct(req, res) {
 
 async function listCategories(req, res) {
   const result = await pool.query(
-    'SELECT DISTINCT category FROM products ORDER BY category'
+    'SELECT DISTINCT category FROM products'
   );
-  res.json(result.rows.map((row) => row.category));
+  const categories = new Set([
+    ...STORE_CATEGORIES,
+    ...result.rows.map((row) => row.category)
+  ]);
+  res.json([...categories].sort((a, b) => a.localeCompare(b)));
 }
 
 module.exports = { listProducts, getProduct, listCategories };

@@ -233,9 +233,10 @@ a {
 
 .header-utility-links {
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   flex-direction: row;
   flex-wrap: wrap;
+  gap: 0.35rem;
   min-height: 2.6rem;
   width: 100%;
 }
@@ -633,6 +634,13 @@ a {
   transform: scale(1.04);
 }
 
+.category-card-text-only {
+  align-items: center;
+  display: flex;
+  min-height: 7.25rem;
+  padding: 1rem;
+}
+
 .category-title {
   align-items: center;
   display: flex;
@@ -640,6 +648,10 @@ a {
   font-weight: 650;
   justify-content: space-between;
   margin-top: 0.65rem;
+}
+
+.category-card-text-only .category-title {
+  margin-top: 0;
 }
 
 .product-card {

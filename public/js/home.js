@@ -1,3 +1,4 @@
+import { apiRequest } from './api.js';
 import { loadProducts, renderProductCard } from './catalog.js';
 
 const categoryGrid = document.querySelector('#category-grid');
@@ -11,13 +12,18 @@ function makeCategoryCard(category, product) {
   link.className = 'category-card';
   link.href = `/shop.html?category=${encodeURIComponent(category)}`;
 
-  const imageWrap = document.createElement('span');
-  imageWrap.className = 'category-image';
-  const image = document.createElement('img');
-  image.src = product.image_url;
-  image.alt = '';
-  image.loading = 'lazy';
-  imageWrap.append(image);
+  if (product) {
+    const imageWrap = document.createElement('span');
+    imageWrap.className = 'category-image';
+    const image = document.createElement('img');
+    image.src = product.image_url;
+    image.alt = '';
+    image.loading = 'lazy';
+    imageWrap.append(image);
+    link.append(imageWrap);
+  } else {
+    link.classList.add('category-card-text-only');
+  }
 
   const title = document.createElement('span');
   title.className = 'category-title';
@@ -26,16 +32,21 @@ function makeCategoryCard(category, product) {
   icon.className = 'bi bi-arrow-up-right';
   icon.setAttribute('aria-hidden', 'true');
   title.append(icon);
-  link.append(imageWrap, title);
+  link.append(title);
   column.append(link);
   return column;
 }
 
-loadProducts()
-  .then((products) => {
-    const categories = [...new Set(products.map((product) => product.category))];
+Promise.all([loadProducts(), apiRequest('/api/categories')])
+  .then(([products, categories]) => {
+    if (!Array.isArray(categories)) {
+      throw new TypeError('The category API must return an array.');
+    }
+    const productsByCategory = new Map(
+      products.map((product) => [product.category, product])
+    );
     categories.forEach((category) => {
-      const representative = products.find((product) => product.category === category);
+      const representative = productsByCategory.get(category);
       categoryGrid.append(makeCategoryCard(category, representative));
     });
 

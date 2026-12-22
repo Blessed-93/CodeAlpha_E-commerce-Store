@@ -3,7 +3,10 @@ process.env.DATABASE_URL ||= 'postgresql://test:test@127.0.0.1:5432/test';
 const assert = require('node:assert/strict');
 const { after, test } = require('node:test');
 const pool = require('../src/config/database');
-const { listProducts } = require('../src/controllers/product-controller');
+const {
+  listCategories,
+  listProducts
+} = require('../src/controllers/product-controller');
 
 after(() => pool.end());
 
@@ -32,6 +35,34 @@ test('product listing includes stock and review summary values', async () => {
     await listProducts({}, {
       json: (payload) => {
         responseBody = payload;
+      }
+    });
+
+    test('category listing includes browse categories without products and custom categories', async () => {
+      const originalQuery = pool.query;
+      let responseBody;
+      pool.query = async (query) => {
+        assert.match(query, /SELECT DISTINCT category FROM products/);
+        return { rows: [{ category: 'Collectibles' }, { category: 'Kitchen' }] };
+      };
+
+      try {
+        await listCategories({}, {
+          json: (payload) => {
+            responseBody = payload;
+          }
+        });
+
+        assert.ok(responseBody.includes('Appliances'));
+        assert.ok(responseBody.includes('Health & Beauty'));
+        assert.ok(responseBody.includes('Fashion'));
+        assert.ok(responseBody.includes('Gaming'));
+        assert.ok(responseBody.includes('Baby Products'));
+        assert.ok(responseBody.includes('Collectibles'));
+        assert.equal(responseBody.filter((category) => category === 'Kitchen').length, 1);
+        assert.deepEqual(responseBody, [...responseBody].sort((a, b) => a.localeCompare(b)));
+      } finally {
+        pool.query = originalQuery;
       }
     });
 
