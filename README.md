@@ -7,7 +7,7 @@ Node.js, Express, and PostgreSQL.
 
 1. Install Node.js 20 or newer and PostgreSQL.
 2. Create an empty PostgreSQL database named `ecommerce_store`.
-3. Copy `.env.example` to `.env` and set `DATABASE_URL` and a unique
+3. Copy `.env.template` to `.env` and set `DATABASE_URL` and a unique
    `SESSION_SECRET`. Generate a secret with
    `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64'))"`.
 4. Install dependencies with `npm install`.
@@ -113,7 +113,7 @@ database/
   migrations/
 scripts/
 tests/
-.env.example
+.env.template
 package.json
 ```
 

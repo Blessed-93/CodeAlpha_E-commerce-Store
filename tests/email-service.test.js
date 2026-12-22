@@ -50,10 +50,10 @@ test('password reset email configuration rejects missing or unsafe production se
 test('contact email configuration uses a fixed recipient and shared SMTP transport', () => {
   const config = getContactEmailConfig({
     ...smtpEnvironment,
-    CONTACT_EMAIL: 'laurablessed244@gmail.com'
+    CONTACT_EMAIL: 'support@tenda.example'
   });
 
-  assert.equal(config.to, 'laurablessed244@gmail.com');
+  assert.equal(config.to, 'support@tenda.example');
   assert.equal(config.from, smtpEnvironment.SMTP_FROM);
   assert.deepEqual(config.smtp, getPasswordResetEmailConfig(smtpEnvironment).smtp);
   assert.throws(
