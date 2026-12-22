@@ -29,7 +29,7 @@ pending and does not collect payment.
 
 ## API
 
-- `GET /api/products` returns the product catalog.
+- `GET /api/products` returns the catalog, stock counts, and review summaries.
 - `GET /api/products/:id` returns one product.
 - `GET /api/products/:id/reviews` returns verified customer reviews.
 - `POST /api/products/:id/reviews` lets an authenticated customer who ordered the

@@ -69,6 +69,32 @@ export function renderProductCard(product) {
   description.className = 'product-description';
   description.textContent = product.short_description;
 
+  const metadata = document.createElement('div');
+  metadata.className = 'product-card-meta';
+  const stock = document.createElement('span');
+  stock.className = 'product-stock';
+  stock.textContent = product.stock_quantity === 0
+    ? 'Out of stock'
+    : product.stock_quantity <= 5
+      ? `Only ${product.stock_quantity} left`
+      : `${product.stock_quantity} left`;
+  stock.classList.toggle('product-stock-low', product.stock_quantity <= 5);
+
+  const rating = document.createElement('span');
+  rating.className = product.review_count > 0
+    ? 'product-rating'
+    : 'product-rating product-rating-empty';
+  if (product.review_count > 0) {
+    rating.setAttribute(
+      'aria-label',
+      `${product.average_rating.toFixed(1)} out of 5 from ${product.review_count} reviews`
+    );
+    rating.textContent = `★ ${product.average_rating.toFixed(1)} (${product.review_count})`;
+  } else {
+    rating.textContent = 'No reviews yet';
+  }
+  metadata.append(stock, rating);
+
   const bottom = document.createElement('div');
   bottom.className = 'product-card-bottom';
 
@@ -87,7 +113,7 @@ export function renderProductCard(product) {
   });
 
   bottom.append(price, addButton);
-  body.append(category, title, description, bottom);
+  body.append(category, title, description, metadata, bottom);
   article.append(imageLink, body);
   column.append(article);
   return column;

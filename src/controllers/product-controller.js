@@ -4,7 +4,14 @@ const HttpError = require('../errors/http-error');
 function serializeProduct(row) {
   const id = Number(row.id);
   const price = Number(row.price);
-  if (!Number.isSafeInteger(id) || !Number.isFinite(price)) {
+  const averageRating = Number(row.average_rating ?? 0);
+  const reviewCount = Number(row.review_count ?? 0);
+  if (
+    !Number.isSafeInteger(id)
+    || !Number.isFinite(price)
+    || !Number.isFinite(averageRating)
+    || !Number.isSafeInteger(reviewCount)
+  ) {
     throw new Error('Product values exceed supported API ranges.');
   }
 
@@ -16,24 +23,35 @@ function serializeProduct(row) {
     price,
     image_url: row.image_url,
     category: row.category,
-    stock_quantity: row.stock_quantity
+    stock_quantity: row.stock_quantity,
+    average_rating: averageRating,
+    review_count: reviewCount
   };
 }
 
+const productQuery = `
+  SELECT p.id, p.name, p.description, p.short_description, p.price,
+         p.image_url, p.category, p.stock_quantity,
+         COALESCE(AVG(pr.rating), 0)::numeric(4, 2) AS average_rating,
+         COUNT(pr.id)::int AS review_count
+  FROM products p
+  LEFT JOIN product_reviews pr ON pr.product_id = p.id
+`;
+
 async function listProducts(req, res) {
   const result = await pool.query(
-    `SELECT id, name, description, short_description, price, image_url, category, stock_quantity
-     FROM products
-     ORDER BY id`
+    `${productQuery}
+     GROUP BY p.id
+     ORDER BY p.id`
   );
   res.json(result.rows.map(serializeProduct));
 }
 
 async function getProduct(req, res) {
   const result = await pool.query(
-    `SELECT id, name, description, short_description, price, image_url, category, stock_quantity
-     FROM products
-     WHERE id = $1`,
+    `${productQuery}
+     WHERE p.id = $1
+     GROUP BY p.id`,
     [req.params.id]
   );
 
