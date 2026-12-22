@@ -59,13 +59,16 @@ a {
   color: var(--festive-gold);
 }
 
+#site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
 .site-nav {
   background: var(--surface);
   border-bottom: 1px solid var(--line);
   display: block;
-  position: sticky;
-  top: 0;
-  z-index: 10;
 }
 
 .site-nav > .container {
@@ -245,24 +248,30 @@ a {
   align-items: center;
   border-top: 1px solid #f0f1f2;
   display: flex;
-  justify-content: space-between;
   gap: 1.25rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  min-width: 0;
   padding: 0.65rem 0;
 }
 
 .category-nav-links {
   align-items: center;
   display: flex;
-  flex: 1 1 0;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
   gap: 1.35rem;
   min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  padding-right: 0.5rem;
 }
 
 .category-nav-link {
   color: #3e444d;
+  flex: 0 0 auto;
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
@@ -400,9 +409,7 @@ a {
 
 .campaign-visual {
   align-self: stretch;
-  display: flex;
   height: 26rem;
-  justify-content: flex-end;
   min-height: 0;
   position: relative;
 }
@@ -411,6 +418,7 @@ a {
   height: 100%;
   margin: 0;
   max-width: 100%;
+  width: 100%;
 }
 
 .campaign-visual .hero-image-wrap img {
@@ -421,8 +429,8 @@ a {
   height: 100%;
   max-width: 100%;
   min-height: 0;
-  object-fit: contain;
-  width: auto;
+  object-fit: cover;
+  width: 100%;
 }
 
 .campaign-sparkle {
