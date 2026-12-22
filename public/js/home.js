@@ -1,4 +1,3 @@
-import { apiRequest } from './api.js';
 import { loadProducts, renderProductCard } from './catalog.js';
 
 const categoryGrid = document.querySelector('#category-grid');
@@ -12,18 +11,14 @@ function makeCategoryCard(category, product) {
   link.className = 'category-card';
   link.href = `/shop.html?category=${encodeURIComponent(category)}`;
 
-  if (product) {
-    const imageWrap = document.createElement('span');
-    imageWrap.className = 'category-image';
-    const image = document.createElement('img');
-    image.src = product.image_url;
-    image.alt = '';
-    image.loading = 'lazy';
-    imageWrap.append(image);
-    link.append(imageWrap);
-  } else {
-    link.classList.add('category-card-text-only');
-  }
+  const imageWrap = document.createElement('span');
+  imageWrap.className = 'category-image';
+  const image = document.createElement('img');
+  image.src = product.image_url;
+  image.alt = '';
+  image.loading = 'lazy';
+  imageWrap.append(image);
+  link.append(imageWrap);
 
   const title = document.createElement('span');
   title.className = 'category-title';
@@ -37,16 +32,11 @@ function makeCategoryCard(category, product) {
   return column;
 }
 
-Promise.all([loadProducts(), apiRequest('/api/categories')])
-  .then(([products, categories]) => {
-    if (!Array.isArray(categories)) {
-      throw new TypeError('The category API must return an array.');
-    }
-    const productsByCategory = new Map(
-      products.map((product) => [product.category, product])
-    );
+loadProducts()
+  .then((products) => {
+    const categories = [...new Set(products.map((product) => product.category))];
     categories.forEach((category) => {
-      const representative = productsByCategory.get(category);
+      const representative = products.find((product) => product.category === category);
       categoryGrid.append(makeCategoryCard(category, representative));
     });
 
